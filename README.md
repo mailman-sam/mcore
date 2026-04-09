@@ -4,7 +4,7 @@
 
 ## Project Overview
 
-mCORE is a minimalist, streamlined, and modern web application designed to be a functional and user-friendly resource for mail carriers. Built by a mail carrier, for all mail carriers, it provides essential tools and information to help manage schedules, understand pay periods, and quickly reference postal acronyms and resources.
+mCORE is a minimalist, streamlined, and modern web application designed to be a functional and user-friendly resource for mail carriers. Built by a mail carrier, for all mail carriers, it provides essential tools and information to help manage schedules, understand pay periods, quickly reference postal acronyms and resources, and digitally manage mail forwarding stickers.
 
 This application is completely free, open-source, and committed to user privacy: it collects no user data, serves no ads, and has no affiliation with USPS or any union.
 
@@ -12,7 +12,7 @@ This application is completely free, open-source, and committed to user privacy:
 
 ## Key Features
 
-mCORE is packed with features designed to make a mail carrier's job a little easier. Here’s a detailed look at what the application can do.
+mCORE is packed with features designed to make a mail carrier's job a little easier. Here's a detailed look at what the application can do.
 
 ### Core Features
 
@@ -29,9 +29,22 @@ mCORE is packed with features designed to make a mail carrier's job a little eas
 
 * **Event Highlighting & Filtering:** Automatically displays Federal Holidays, seasonal changes, Daylight Saving Time, paydays, and other events. A responsive control panel allows you to toggle the visibility of different event types and adjust the opacity of event background images.
 
-* **NALC Pay Period Overlays (NEW):** Displays the official NALC pay period and week number (e.g., "5-1", "5-2") directly on the calendar for easy grievance documentation and scheduling. Automatically calculates past and future dates without manual updates.
+* **NALC Pay Period Overlays:** Displays the official NALC pay period and week number (e.g., "5-1", "5-2") directly on the calendar for easy grievance documentation and scheduling. Automatically calculates past and future dates without manual updates.
+
+* **Route Forward Manager:** A complete tool for digitally managing USPS mail forwarding stickers (PS Form 3982). Features include:
+    * **Dashboard** with stats, expiring-soon alerts, latest entries, and active-by-stop overview
+    * **Search and filter** forwards by name, address, ext code, or CBU stop number
+    * **Add, edit, deactivate, and delete** forwards with a full form or quick-add
+    * **Group by CBU stop** for easy route-day reference
+    * **Import/Export** data as JSON for backup or migration between devices
+    * **AI-powered OCR** — photograph your pink sticker cards, paste the image into any AI chatbot with the built-in prompt, and bulk-import the results as JSON
+    * **Estimated expiry** with color-coded warnings (yellow = 30 days, red = expired)
+    * **100% offline, 100% private** — all data stored in browser localStorage, nothing uploaded anywhere
+    * **Print-friendly** reports for casing
 
 * **Time Conversion Table:** An internal tool that displays a detailed breakdown of minutes to hundredths and ordinary time to 24-hour time, with the current hour and minute highlighted in real-time.
+
+* **PS Form 3971 — Leave Request Tool:** A smart digital replica of PS Form 3971. Enter your From and Thru times and the tool calculates hours requested in USPS hundredths time. Remembers your EIN, Pay Loc., and D/A Code for next time.
 
 * **Mail Management Guide:** An internal guide that provides essential information for carriers on key services such as Change of Address, Hold Mail, Informed Delivery, and common carrier forms.
 
@@ -65,7 +78,7 @@ To run the project on your local machine, you'll need a simple web server. Using
 
 1.  **Clone the Repository:**
     ```bash
-    git clone [https://github.com/mailman-sam/mcore.git](https://github.com/mailman-sam/mcore.git)
+    git clone https://github.com/mailman-sam/mcore.git
     ```
 
 2.  **Set Up a Local Server:**
@@ -103,7 +116,7 @@ The project is ready for deployment to GitHub Pages.
 
 ## Usage Guide
 
-mCORE is designed to be intuitive and easy to use. Here’s how to get the most out of its features.
+mCORE is designed to be intuitive and easy to use. Here's how to get the most out of its features.
 
 ### Navigation
 
@@ -120,6 +133,16 @@ mCORE is designed to be intuitive and easy to use. Here’s how to get the most 
     * **Filter Events:** Use the buttons to show or hide different types of event icons, including the new NALC pay period labels. Your preferences are saved automatically.
 * **Day Details:** Click on any day with an icon to open a pop-up with detailed information about the events on that day.
 
+### Route Forward Manager
+
+The Route Forward Manager is accessed from the Resources page. It helps you digitally track every forwarding sticker on your route.
+
+* **Dashboard:** The default view shows stats, expiring forwards, latest entries, active counts per stop, and a quick-add form.
+* **Forwards:** Search, filter, and browse all your forwards grouped by CBU stop number. Click "edit" to modify any entry.
+* **Add / Edit:** Full form for adding or editing forwards. Supports marking entries as inactive or deleting them.
+* **Import / Export:** Back up your data as a JSON file, import from a file or by pasting JSON directly. Duplicates are automatically skipped by Only ID.
+* **Guide:** Full field reference, getting started steps, tips, privacy info, and a collapsible AI OCR section with a copy-paste prompt for bulk-importing sticker data from photos.
+
 ### Mail Management Guide
 
 This guide is an internal tool providing essential information for a mail carrier's daily duties. It's organized into collapsible sections for easy navigation, including **Change of Address**, **Hold Mail**, **Informed Delivery**, and a list of common carrier forms.
@@ -135,7 +158,7 @@ The current pay period is always highlighted. Use the navigation buttons at the 
 
 ### Resources Page
 
-This page contains links to external websites and internal tools like the Time Conversion Table. External links will open in a new tab.
+This page contains links to external websites and internal tools like the Time Conversion Table and Route Forward Manager. External links will open in a new tab.
 
 ### Installing the App
 
@@ -152,12 +175,12 @@ This document provides a technical overview of the mCORE application, including 
 The project is organized into a clear and logical structure:
 
 * `index.html`: The single-page entry point for the application.
-* `css/style.css`: Contains all the custom styles, including responsive design and theming.
-* `js/app.js`: The core of the application. This file handles routing, dynamic content generation, event handling, and all other client-side logic.
+* `css/style.css`: Contains all the custom styles, including responsive design, theming, and Route Forward Manager styles.
+* `js/app.js`: The core of the application. This file handles routing, dynamic content generation, event handling, the Route Forward Manager tool, and all other client-side logic.
 * `data/`: This directory holds all the application's data in JSON format.
     * `events.json`: Contains data for holidays, seasons, and other calendar events.
     * `acronyms.json`: The list of USPS acronyms.
-    * `resources.json`: The list of external resource links.
+    * `resources.json`: The list of external resource links and internal tools.
     * `app-config.json`: Contains versioning and other application-level configuration.
 * `service-worker.js`: Implements the caching strategy for offline functionality.
 * `manifest.json`: The web app manifest that enables PWA features.
@@ -167,7 +190,7 @@ The project is organized into a clear and logical structure:
 * **HTML5, CSS3, JavaScript (ES6+):** The application is built with modern web standards, without relying on any external frameworks or libraries.
 * **JSON:** Used as a simple and lightweight format for storing all application data.
 * **Service Worker:** The service worker uses a cache-first strategy to ensure the application is always available offline and loads quickly.
-* **Local Storage:** User preferences for the theme, carrier selections, event filters, custom colors, T6 routes, and letter schedules are saved in the browser's local storage for a persistent experience.
+* **Local Storage:** User preferences for the theme, carrier selections, event filters, custom colors, T6 routes, letter schedules, and Route Forward Manager data are saved in the browser's local storage for a persistent experience.
 
 ---
 

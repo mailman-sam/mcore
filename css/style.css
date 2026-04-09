@@ -2013,3 +2013,77 @@ input[type=text]:focus {
         padding: 1.5rem 3rem;
     }
 }
+/* ==========================================================================
+   Route Forward Manager Tool
+   ========================================================================== */
+.rfm-hidden { display: none !important; }
+.rfm-tabs { display: flex; gap: 2px; margin-bottom: 1rem; background: var(--light-card-bg); border: 1px solid var(--border-light); border-radius: 0.5rem; overflow: hidden; }
+.theme-dark .rfm-tabs { background: var(--dark-card-bg); border-color: var(--border-dark); }
+.rfm-tab { flex: 1; padding: 0.6rem; background: transparent; border: none; color: var(--light-text); font-size: 0.8rem; font-weight: 500; cursor: pointer; transition: background 0.15s; }
+.theme-dark .rfm-tab { color: var(--dark-text); }
+.rfm-tab.active { background: var(--primary-blue); color: #fff; }
+.rfm-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-bottom: 1rem; }
+.rfm-stat { background: var(--light-card-bg); border: 1px solid var(--border-light); border-radius: 0.5rem; padding: 0.75rem; text-align: center; }
+.theme-dark .rfm-stat { background: var(--dark-card-bg); border-color: var(--border-dark); }
+.rfm-stat-label { display: block; font-size: 0.7rem; color: #666; }
+.theme-dark .rfm-stat-label { color: #999; }
+.rfm-stat-value { display: block; font-size: 1.5rem; font-weight: 700; }
+.rfm-green { color: #22c55e; }
+.rfm-yellow { color: #f59e0b; }
+.rfm-red { color: #ef4444; }
+.rfm-dim { color: #999; font-weight: 400; font-size: 0.8em; }
+.rfm-small { font-size: 0.75rem; }
+.rfm-mono { font-family: 'SF Mono', 'Consolas', monospace; font-size: 0.7rem; }
+.rfm-search-bar { display: flex; gap: 0.5rem; margin-bottom: 0.75rem; flex-wrap: wrap; }
+.rfm-input { background: var(--light-card-bg); border: 1px solid var(--border-light); border-radius: 0.4rem; padding: 0.5rem 0.75rem; color: var(--light-text); font-size: 0.85rem; width: 100%; }
+.theme-dark .rfm-input { background: var(--dark-bg); border-color: var(--border-dark); color: var(--dark-text); }
+.rfm-select { width: auto; min-width: 120px; flex: 0; }
+.rfm-search-bar .rfm-input:first-child { flex: 1; min-width: 140px; }
+.rfm-card { background: var(--light-card-bg); border: 1px solid var(--border-light); border-radius: 0.5rem; padding: 1rem; margin-bottom: 0.75rem; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.theme-dark .rfm-card { background: var(--dark-card-bg); border-color: var(--border-dark); }
+.rfm-card-title { font-size: 1rem; font-weight: 600; margin-bottom: 0.5rem; }
+.rfm-table-wrap { overflow-x: auto; }
+.rfm-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+.rfm-table th { text-align: left; font-weight: 500; padding: 0.4rem 0.5rem 0.4rem 0; border-bottom: 1px solid var(--border-light); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.3px; color: #888; }
+.theme-dark .rfm-table th { border-color: var(--border-dark); color: #888; }
+.rfm-table td { padding: 0.5rem 0.5rem 0.5rem 0; border-bottom: 1px solid rgba(0,0,0,0.05); vertical-align: top; }
+.theme-dark .rfm-table td { border-bottom-color: rgba(255,255,255,0.05); }
+.rfm-name { font-weight: 500; }
+.rfm-inactive td { opacity: 0.4; }
+.rfm-inactive .rfm-name { text-decoration: line-through; }
+.rfm-edit-btn { background: var(--primary-blue); color: #fff; border: none; border-radius: 0.3rem; padding: 0.2rem 0.6rem; font-size: 0.7rem; cursor: pointer; }
+.rfm-edit-btn:hover { background: rgba(13,110,253,0.8); }
+.rfm-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+.rfm-field label { display: block; font-size: 0.7rem; color: #888; margin-bottom: 0.2rem; }
+.rfm-form-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.75rem; }
+.rfm-btn { font-size: 0.85rem !important; padding: 0.5rem 1rem !important; }
+.rfm-btn-secondary { background: #6b7280; color: #fff; border: 1px solid #6b7280; }
+.rfm-btn-secondary:hover { background: #4b5563; }
+.rfm-btn-warn { background: #f59e0b; color: #000; border: 1px solid #f59e0b; }
+.rfm-btn-warn:hover { background: #d97706; }
+.rfm-btn-danger { background: #ef4444; color: #fff; border: 1px solid #ef4444; }
+.rfm-btn-danger:hover { background: #dc2626; }
+.rfm-textarea { width: 100%; background: var(--light-card-bg); border: 1px solid var(--border-light); border-radius: 0.4rem; padding: 0.5rem; color: var(--light-text); font-size: 0.8rem; font-family: monospace; resize: vertical; }
+.theme-dark .rfm-textarea { background: var(--dark-bg); border-color: var(--border-dark); color: var(--dark-text); }
+.rfm-code-block { background: var(--light-bg); border: 1px solid var(--border-light); border-radius: 0.5rem; padding: 0.75rem; font-family: 'SF Mono','Consolas',monospace; font-size: 0.7rem; line-height: 1.5; white-space: pre-wrap; max-height: 300px; overflow-y: auto; color: #555; }
+.theme-dark .rfm-code-block { background: var(--dark-bg); border-color: var(--border-dark); color: #aaa; }
+.rfm-ol { padding-left: 1.5rem; line-height: 2; }
+.rfm-ul { padding-left: 1.5rem; line-height: 2; list-style: disc; }
+.rfm-guide-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+.rfm-guide-table th { text-align: left; padding: 0.4rem 0.5rem; border-bottom: 2px solid var(--border-light); font-size: 0.75rem; }
+.rfm-guide-table td { padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--border-light); }
+.theme-dark .rfm-guide-table th, .theme-dark .rfm-guide-table td { border-color: var(--border-dark); }
+@media (max-width: 640px) {
+    .rfm-form-grid { grid-template-columns: 1fr; }
+    .rfm-hide-mobile { display: none; }
+    .rfm-table { font-size: 0.75rem; }
+    .rfm-tab { font-size: 0.7rem; padding: 0.5rem 0.25rem; }
+}
+@media print {
+    .rfm-tabs, .rfm-search-bar, .rfm-form-actions, .rfm-edit-btn, .rfm-btn { display: none !important; }
+    .rfm-card { break-inside: avoid; }
+}
+.rfm-stop-badge { background: var(--light-card-bg); border: 1px solid var(--border-light); border-radius: 0.5rem; padding: 4px 8px; text-align: center; min-width: 44px; }
+.theme-dark .rfm-stop-badge { background: var(--dark-bg); border-color: var(--border-dark); }
+.rfm-stop-badge:hover { border-color: var(--primary-blue); }
+@media (max-width: 640px) { .rfm-dash-cols { grid-template-columns: 1fr !important; } }

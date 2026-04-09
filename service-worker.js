@@ -7,6 +7,14 @@ const urlsToCache = [
     'index.html',
     'css/style.css',
     'js/app.js',
+    'js/core.js',
+    'js/theme.js',
+    'js/postal-calc.js',
+    'js/calendar.js',
+    'js/pay-periods.js',
+    'js/form3971.js',
+    'js/forward-manager.js',
+    'js/pages.js',
     'data/events.json',
     'data/acronyms.json',
     'data/resources.json',
@@ -57,7 +65,7 @@ self.addEventListener('message', (event) => {
 
 self.addEventListener('install', (event) => {
     console.log('Service Worker: Installing...');
-    
+
     // Set CACHE_NAME based on version query parameter
     const url = new URL(location);
     const version = url.searchParams.get('v');

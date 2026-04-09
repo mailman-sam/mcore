@@ -29,6 +29,11 @@
         "url": "#form-3971",
         "description": "A smart digital replica of PS Form 3971. Enter your From and Thru times and the tool calculates hours requested in USPS hundredths time. Remembers your EIN, Pay Loc., and D/A Code for next time."
     },
+    {
+        "title": "Route Forward Manager",
+        "url": "#forward-manager",
+        "description": "Track your mail forwarding stickers digitally. Search, filter, and manage forwards by stop number. Supports JSON import/export and AI-powered OCR from sticker photos. All data stays on your device."
+    },
 	{
         "title": "VEHICLE SAFETY CHECK ",
         "url": "https://www.nalc.org/workplace-issues/body/1975-02-Notice-76-from-M-41-2001.pdf",
