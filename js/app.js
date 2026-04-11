@@ -5,16 +5,68 @@ import { initPreferences, toggleTheme } from './theme.js';
 import { renderCalendarPage, closeDayDetailsLightbox } from './calendar.js';
 import { renderPayPeriodsPage } from './pay-periods.js';
 import { renderForm3971Page } from './form3971.js';
-import { renderForwardManagerPage } from './forward-manager.js';
+import { renderForwardManagerPage, getForwardManagerBadge } from './forward-manager.js';
 import {
     renderLandingPage, renderDisclaimerPage, renderResourcesPage,
     renderAcronymsPage, renderMailManagementPage, renderTimeTablePage,
     clearTimeTableInterval, updateLiveTime
 } from './pages.js';
+import { registerToolBadge, getToolBadge, getTotalBadgeSummary, notifyBadgesChanged } from './tool-badges.js';
 
 let deferredPrompt;
 
+// ---------------------------------------------------------------------------
+// Tool badge registry — register every in-app tool that wants a badge.
+// Adding a future tool is one line: registerToolBadge('#hash', providerFn).
+// ---------------------------------------------------------------------------
+function registerAllToolBadges() {
+    registerToolBadge('#forward-manager', getForwardManagerBadge);
+}
+
+/**
+ * Refresh both the Resources nav-link badge (aggregate) and any per-tool
+ * badges currently in the DOM (the featured cards on the Resources page).
+ * Cheap to call — featured-card lookup no-ops on pages that don't have them.
+ */
+function refreshAllBadges() {
+    // 1. Resources nav-link badge — aggregate total across registered tools.
+    const navBadge = document.getElementById('resources-nav-badge');
+    if (navBadge) {
+        const { count, level } = getTotalBadgeSummary();
+        navBadge.classList.remove('resources-nav-badge-urgent', 'resources-nav-badge-warn');
+        if (count === 0) {
+            navBadge.classList.add('hidden');
+            navBadge.textContent = '';
+            navBadge.removeAttribute('title');
+        } else {
+            navBadge.classList.remove('hidden');
+            if (level === 'urgent') navBadge.classList.add('resources-nav-badge-urgent');
+            else if (level === 'warn') navBadge.classList.add('resources-nav-badge-warn');
+            navBadge.textContent = String(count);
+            navBadge.title = `${count} item${count === 1 ? '' : 's'} need${count === 1 ? 's' : ''} attention`;
+        }
+    }
+
+    // 2. Per-tool badges on featured cards (Resources page). No-op elsewhere.
+    document.querySelectorAll('.featured-tool-badge[data-tool]').forEach(badge => {
+        const hash = badge.dataset.tool;
+        const { count, level } = getToolBadge(hash);
+        badge.classList.remove('featured-tool-badge-urgent', 'featured-tool-badge-warn');
+        if (count === 0) {
+            badge.classList.add('hidden');
+            badge.textContent = '';
+            return;
+        }
+        badge.classList.remove('hidden');
+        if (level === 'urgent') badge.classList.add('featured-tool-badge-urgent');
+        else if (level === 'warn') badge.classList.add('featured-tool-badge-warn');
+        badge.textContent = String(count);
+    });
+}
+
 function router() {
+    refreshAllBadges();
+
     clearTimeTableInterval();
 
     const hash = window.location.hash;
@@ -84,7 +136,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     initPreferences();
+    registerAllToolBadges();
     router();
+    // Refresh the badges whenever a tool's data changes, OR whenever
+    // a freshly-rendered page tells us its badge slots are ready.
+    window.addEventListener('mcore:rfm-changed', refreshAllBadges);
+    window.addEventListener('mcore:badges-changed', refreshAllBadges);
     updateLiveTime();
     setInterval(updateLiveTime, 1000);
 

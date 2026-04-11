@@ -2,11 +2,68 @@
 
 import { appContent } from './core.js';
 
+const RFM_STORAGE_KEY = 'mcore-rfm-forwards';
+
+/**
+ * Tool-badge provider for the Resources nav + featured card.
+ * Conforms to the registerToolBadge() contract from tool-badges.js.
+ * Returns 'urgent' if anything is expired or within 7 days,
+ * 'warn' if anything is within 30, 'none' otherwise.
+ */
+export function getForwardManagerBadge() {
+    const { urgent, warning, total } = getExpiringForwardsCount();
+    return {
+        count: total,
+        level: urgent > 0 ? 'urgent' : (warning > 0 ? 'warn' : 'none')
+    };
+}
+
+/**
+ * Returns counts of active forwards needing attention.
+ * urgent = expired OR expiring within 7 days
+ * warning = expiring within 8–30 days
+ * total = urgent + warning
+ *
+ * Used by the nav badge to surface assurance signal across the app.
+ */
+export function getExpiringForwardsCount() {
+    try {
+        const raw = localStorage.getItem(RFM_STORAGE_KEY);
+        if (!raw) return { urgent: 0, warning: 0, total: 0 };
+        const data = JSON.parse(raw);
+        if (!Array.isArray(data)) return { urgent: 0, warning: 0, total: 0 };
+        const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        let urgent = 0, warning = 0;
+        data.forEach(f => {
+            if (!f.is_active) return;
+            let exp = f.expiration_date;
+            if (!exp && f.start_date) {
+                const d = new Date(f.start_date);
+                d.setFullYear(d.getFullYear() + 1);
+                exp = d.toISOString().slice(0, 10);
+            }
+            if (!exp) return;
+            const expDate = new Date(exp);
+            const days = Math.round((expDate - today) / 86400000);
+            if (days <= 7) urgent++;
+            else if (days <= 30) warning++;
+        });
+        return { urgent, warning, total: urgent + warning };
+    } catch (e) {
+        return { urgent: 0, warning: 0, total: 0 };
+    }
+}
+
 export function renderForwardManagerPage() {
-    const RFM_KEY = 'mcore-rfm-forwards';
+    const RFM_KEY = RFM_STORAGE_KEY;
     let rfmData = JSON.parse(localStorage.getItem(RFM_KEY) || '[]');
     let rfmNextId = Date.now();
-    const save = () => localStorage.setItem(RFM_KEY, JSON.stringify(rfmData));
+    const save = () => {
+        localStorage.setItem(RFM_KEY, JSON.stringify(rfmData));
+        // Notify the rest of the app that forward state changed (so the nav badge can refresh).
+        window.dispatchEvent(new CustomEvent('mcore:rfm-changed'));
+    };
 
     // Seed placeholder data if empty
     if (rfmData.length === 0) {
@@ -27,7 +84,7 @@ export function renderForwardManagerPage() {
     appContent.innerHTML = `
         <div class="page-content-wrapper align-left">
             <h2 class="page-title" style="text-align:left">Route Forward Manager</h2>
-            <p class="info-text">Track your mail forwarding stickers digitally. All data is stored locally on your device.</p>
+            <p class="info-text"><strong>Never let a sticker silently expire on your route.</strong> Track every forwarding sticker, watch every expiration date, and stay clear of accountability surprises. All data stays on your device — no server, no login, no tracking.</p>
 
             <div class="rfm-tabs">
                 <button class="rfm-tab active" data-tab="dashboard">Dashboard</button>
@@ -42,10 +99,13 @@ export function renderForwardManagerPage() {
 
             <!-- Dashboard Tab -->
             <div class="rfm-panel" id="rfm-dashboard-panel">
-                <div class="rfm-card" style="margin-bottom:0.75rem">
-                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem">
-                        <h3 class="rfm-card-title" style="margin:0">Expiring Soon</h3>
-                        <a href="#" class="rfm-view-all-link" style="font-size:0.7rem">View all &rarr;</a>
+                <div class="rfm-card rfm-headline-card" id="rfm-dash-headline">
+                    <div class="rfm-headline-row">
+                        <div>
+                            <h3 class="rfm-headline-title">Expiring Soon</h3>
+                            <p class="rfm-headline-sub" id="rfm-headline-sub">Forwards that need your attention</p>
+                        </div>
+                        <a href="#" class="rfm-view-all-link">View all &rarr;</a>
                     </div>
                     <div id="rfm-dash-expiring"></div>
                 </div>
@@ -169,11 +229,12 @@ export function renderForwardManagerPage() {
                 <div class="rfm-card">
                     <h3 class="rfm-card-title">Tips</h3>
                     <ul class="info-text rfm-ul">
+                        <li><strong>The Dashboard's Expiring Soon card is your assurance check</strong> — glance at it before you start the route</li>
+                        <li><strong>Red</strong> = expired or expiring within 7 days. <strong>Yellow</strong> = expiring within 30 days.</li>
                         <li><strong>Search</strong> works on name, address, and ext codes</li>
                         <li><strong>Filter by stop</strong> to see one CBU at a time</li>
                         <li><strong>Export regularly</strong> — clearing browser data erases everything</li>
                         <li><strong>Moving phones?</strong> Export on the old one, import on the new one</li>
-                        <li>Red = expired. Yellow = expiring within 30 days.</li>
                     </ul>
                 </div>
                 <div class="rfm-card">
@@ -331,9 +392,10 @@ Read EVERY sticker. Use null for anything blank or illegible. If the image is ro
 
     function renderDashboard() {
         const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
         const active = rfmData.filter(f => f.is_active);
 
-        // Expiring soon
+        // Expiring soon — includes already-expired so carriers see what slipped past
         const expiring = active.map(f => {
             let exp = f.expiration_date, est = false;
             if (!exp && f.start_date) {
@@ -341,21 +403,43 @@ Read EVERY sticker. Use null for anything blank or illegible. If the image is ro
                 exp = d.toISOString().slice(0,10); est = true;
             }
             if (!exp) return null;
-            const dl = Math.round((new Date(exp) - now) / 864e5);
-            if (dl < 0 || dl > 90) return null;
+            const dl = Math.round((new Date(exp) - today) / 864e5);
+            if (dl > 90) return null;
             return {f, exp, est, days: dl};
-        }).filter(Boolean).sort((a,b) => a.days - b.days).slice(0, 10);
+        }).filter(Boolean).sort((a,b) => a.days - b.days).slice(0, 15);
+
+        // Update headline subtitle + card state class
+        const headline = $('rfm-dash-headline');
+        const sub = $('rfm-headline-sub');
+        const urgentCount = expiring.filter(e => e.days <= 7).length;
+        const warnCount = expiring.filter(e => e.days > 7 && e.days <= 30).length;
+        headline.classList.remove('rfm-headline-clear', 'rfm-headline-warn', 'rfm-headline-urgent');
+        if (urgentCount > 0) {
+            headline.classList.add('rfm-headline-urgent');
+            sub.textContent = `${urgentCount} expired or expiring within 7 days — needs attention now`;
+        } else if (warnCount > 0) {
+            headline.classList.add('rfm-headline-warn');
+            sub.textContent = `${warnCount} expiring within 30 days`;
+        } else {
+            headline.classList.add('rfm-headline-clear');
+            sub.textContent = "You're clear — no forwards expire within 30 days";
+        }
 
         let expHtml = '';
         if (!expiring.length) {
-            expHtml = '<p class="info-text rfm-dim">No forwards expiring in the next 90 days.</p>';
+            expHtml = '<p class="info-text rfm-dim" style="margin:0">You\'re clear — no forwards expire within the next 90 days.</p>';
         } else {
             expiring.forEach(e => {
-                const cls = e.days < 30 ? 'rfm-yellow' : '';
+                let cls = '';
+                let dayLabel;
+                if (e.days < 0) { cls = 'rfm-red'; dayLabel = `${Math.abs(e.days)}d past`; }
+                else if (e.days <= 7) { cls = 'rfm-red'; dayLabel = `${e.days}d`; }
+                else if (e.days <= 30) { cls = 'rfm-yellow'; dayLabel = `${e.days}d`; }
+                else { dayLabel = `${e.days}d`; }
                 const addr = (e.f.original_address||'').replace(/,\s*[A-Z]{2}\s+\d{5}.*$/,'');
-                expHtml += '<div style="display:flex;justify-content:space-between;align-items:center;font-size:0.8rem;padding:4px 0;border-bottom:1px solid var(--border-light)">';
-                expHtml += '<div style="min-width:0;flex:1"><strong>' + esc(e.f.resident_name) + '</strong> <span class="rfm-dim" style="font-size:0.7rem">' + esc(addr) + '</span></div>';
-                expHtml += '<div class="'+cls+'" style="white-space:nowrap;margin-left:8px;font-size:0.75rem;font-weight:600">' + e.days + 'd' + (e.est ? '<span class="rfm-dim"> est</span>' : '') + '</div>';
+                expHtml += '<div class="rfm-expiring-row">';
+                expHtml += '<div class="rfm-expiring-info"><strong>' + esc(e.f.resident_name) + '</strong> <span class="rfm-dim" style="font-size:0.7rem">' + esc(addr) + '</span></div>';
+                expHtml += '<div class="'+cls+'" style="white-space:nowrap;margin-left:8px;font-size:0.8rem;font-weight:700">' + dayLabel + (e.est ? '<span class="rfm-dim" style="font-weight:400"> est</span>' : '') + '</div>';
                 expHtml += '</div>';
             });
         }
@@ -443,7 +527,11 @@ Read EVERY sticker. Use null for anything blank or illegible. If the image is ro
                     expires = d.toISOString().slice(0,10); est = true;
                 }
                 let expCls = '';
-                if (expires) { const dl = Math.round((new Date(expires)-new Date())/864e5); if(dl<0) expCls='rfm-red'; else if(dl<30) expCls='rfm-yellow'; }
+                if (expires) {
+                    const dl = Math.round((new Date(expires)-new Date())/864e5);
+                    if (dl <= 7) expCls = 'rfm-red';
+                    else if (dl <= 30) expCls = 'rfm-yellow';
+                }
                 const inact = !f.is_active;
                 html += '<tr class="'+(inact?'rfm-inactive':'')+'">';
                 html += '<td class="rfm-name">' + esc(f.resident_name) + '</td>';

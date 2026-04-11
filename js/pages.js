@@ -1,6 +1,7 @@
 // pages.js — Landing, disclaimer, resources, acronyms, mail management, time table
 
 import { MCORE_LOGO_FALLBACK_PATH, appContent, padZero, getDaySuffix } from './core.js';
+import { notifyBadgesChanged } from './tool-badges.js';
 
 let allAcronymsData = [];
 let allResourcesData = [];
@@ -68,18 +69,133 @@ export function renderDisclaimerPage() {
     appContent.innerHTML = `<div class="page-content-wrapper align-left"><h2 class="page-title">Terms & Conditions / Disclaimer of Responsibility</h2><div class="disclaimer-content-area"><p class="info-text"><strong>Important Disclaimer:</strong> This mCORE application is provided for informational and reference purposes only. It is developed independently by a mail carrier, for ALL mail carriers, and is not affiliated with, endorsed by, or sponsored by the United States Postal Service (USPS), any labor union, or any other official entity.</p><p class="info-text">While every effort has been made to ensure the accuracy of the information provided (including, but not limited to, calendar schedules, NALC Resource and federal holidays), this application does not constitute official guidance or legal advice. Postal regulations, labor laws, union contracts, and operational procedures are complex and subject to change.</p><p class="info-text"><strong>Users are solely responsible for verifying all information presented in this application with official USPS sources, union representatives, and/or relevant legal counsel.</strong></p><p class="info-text">The developer(s) of this application disclaim all liability for any errors or omissions in the content provided, or for any actions taken or not taken in reliance on the information contained herein. By using this application, you agree to these terms and understand that you use it at your own risk. The developer(s) shall not be liable for any direct, indirect, incidental, consequential, or punitive damages arising out of your access to, or use of, or inability to use this application.</p><p class="info-text">This application is provided "as is" without warranty of any kind, either express or implied, including, but not limited to, the implied warranties of merchantability, fitness for a particular purpose, or non-infringement.</p><p class="info-text">Thank you for your understanding and continued dedication as a mail carrier.</p><div class="button-group"><a href="#landing" class="button primary-button">Back to Home</a></div><div class="logo-display-area"><img src="icons/mcore-logo.png" alt="mCORE Logo" class="mcore-logo-large" onerror="this.onerror=null; this.src='${MCORE_LOGO_FALLBACK_PATH}';" /></div></div></div>`;
 }
 
+// Editorial overrides for the four featured tool cards. Each entry maps the
+// internal hash route to the title and value-prop shown on the card.
+// The two PS Form tools share a "PS Form NNNN — Name" title pattern so they
+// read as a matched pair on the grid.
+const FEATURED_TOOLS = {
+    '#forward-manager': {
+        title: 'Route Forward Manager',
+        sub: 'Track every forwarding sticker on your route. Never miss an expiration.'
+    },
+    '#mail-management': {
+        title: 'Mail Management Guide',
+        sub: 'Quick reference for COA, Hold Mail, Informed Delivery, and common carrier forms.'
+    },
+    '#form-3971': {
+        title: 'PS Form 3971 — Leave Request',
+        sub: 'Auto-calculates hours in USPS hundredths. Remembers your EIN, Pay Loc., and D/A code.'
+    },
+    '#time-table': {
+        title: 'PS Form 1260 — LIVE Time Conversion Table',
+        sub: 'The chart from the back of PS Form 1260 (Non-Electronic Clock Rings), made live — current hour and minute highlighted automatically.'
+    }
+};
+
+// Order: Forward Manager and Mail Management on top (the two big features),
+// the two PS Form tools paired together on the bottom row of the 2x2 grid.
+// On mobile this collapses to a single column in the same order.
+const FEATURED_ORDER = ['#forward-manager', '#mail-management', '#form-3971', '#time-table'];
+
+function categorizeExternal(item) {
+    const url = item.url.toLowerCase();
+    const title = (item.title || '').toLowerCase();
+    if (url.includes('nalc.org') || url.includes('nalchbp.org') || title.includes('nalc')) return 'NALC';
+    if (url.includes('nrlca') || title.includes('nrlca')) return 'NRLCA';
+    if (url.includes('uline') || url.includes('dmachoice') || url.includes('directmail')) return 'Mail Preferences';
+    return 'Safety & Reference';
+}
+
+const EXTERNAL_GROUP_ORDER = ['NALC', 'NRLCA', 'Mail Preferences', 'Safety & Reference'];
+
 export function renderResourcesPage() {
-    appContent.innerHTML = `<div class="page-content-wrapper align-left"><h2 class="page-title">Useful Resources</h2><p class="info-text">This section provides links to publicly available resources and internal app tools for mail carriers. Please note that mCORE is an independent application and is not affiliated with USPS, or any other official entity, NALC, NRLCA, or any other union. Always verify information with official sources.</p><ul id="resources-list" class="resource-list"></ul><div class="button-group"><a href="#landing" class="button primary-button">Back to Home</a></div></div>`;
-    const resourcesList = document.getElementById('resources-list');
+    appContent.innerHTML = `
+        <div class="page-content-wrapper align-left">
+            <h2 class="page-title">Resources</h2>
+            <p class="info-text">Custom Tools for mail carriers. Below are External resources if you need them.</p>
+
+            <section class="featured-tools-section">
+                <h3 class="featured-tools-heading">mCORE Tools</h3>
+                <div class="featured-tools-grid" id="featured-tools-grid"></div>
+            </section>
+
+            <section class="external-resources-section">
+                <div class="settings-accordion">
+                    <button id="external-resources-toggle" class="settings-accordion-toggle">External Resources <span class="external-resources-count" id="external-resources-count"></span></button>
+                    <div id="external-resources-panel" class="settings-accordion-panel">
+                        <p class="info-text" style="margin-top:0.5rem">mCORE is independent and not affiliated with USPS, NALC, NRLCA, or any other entity. Always verify with official sources.</p>
+                        <div id="external-resources-groups"></div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="button-group"><a href="#landing" class="button primary-button">Back to Home</a></div>
+        </div>
+    `;
+
+    const featuredGrid = document.getElementById('featured-tools-grid');
+    const externalGroups = document.getElementById('external-resources-groups');
+    const externalCount = document.getElementById('external-resources-count');
+
+    // Render the four featured tool cards immediately — they don't depend on
+    // resources.json since their copy is editorial (FEATURED_TOOLS above).
+    // Each card includes a badge placeholder span that the central badge
+    // refresher in app.js will populate based on the tool's registered provider.
+    featuredGrid.innerHTML = FEATURED_ORDER.map(hash => {
+        const tool = FEATURED_TOOLS[hash];
+        return `
+            <a href="${hash}" class="featured-tool-card">
+                <span class="featured-tool-badge hidden" data-tool="${hash}" aria-label="Items needing attention"></span>
+                <h4 class="featured-tool-title">${tool.title}</h4>
+                <p class="featured-tool-sub">${tool.sub}</p>
+            </a>
+        `;
+    }).join('');
+
+    // Tell the badge system the card slots are ready so it can paint counts.
+    notifyBadgesChanged();
+
+    // Wire up the accordion toggle for external resources.
+    document.getElementById('external-resources-toggle').addEventListener('click', (e) => {
+        e.stopPropagation();
+        e.currentTarget.classList.toggle('active');
+        e.currentTarget.nextElementSibling.classList.toggle('show');
+    });
+
+    // Render the external resources, grouped by category, behind the accordion.
     fetchAllResourcesData().then(data => {
-        if (data && data.length > 0) {
-            resourcesList.innerHTML = data.map(item => {
-                const isInternal = item.url.startsWith('#');
-                return `<li><a href="${item.url}" ${isInternal ? '' : 'target="_blank" rel="noopener noreferrer"'} class="resource-link">${item.title}</a><p class="resource-description">${item.description}</p></li>`;
-            }).join('');
-        } else {
-            resourcesList.innerHTML = '<li>No resources available at this time.</li>';
+        if (!data || data.length === 0) {
+            externalGroups.innerHTML = '<p class="info-text">No external resources available.</p>';
+            externalCount.textContent = '(0)';
+            return;
         }
+        const externals = data.filter(item => !item.url.startsWith('#'));
+        externalCount.textContent = `(${externals.length})`;
+
+        const grouped = {};
+        externals.forEach(item => {
+            const cat = categorizeExternal(item);
+            (grouped[cat] = grouped[cat] || []).push(item);
+        });
+
+        const groupHtml = EXTERNAL_GROUP_ORDER
+            .filter(cat => grouped[cat] && grouped[cat].length > 0)
+            .map(cat => {
+                const items = grouped[cat].map(item => `
+                    <li>
+                        <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="resource-link">${item.title}</a>
+                        <p class="resource-description">${item.description}</p>
+                    </li>
+                `).join('');
+                return `
+                    <div class="external-group">
+                        <h4 class="external-group-title">${cat}</h4>
+                        <ul class="resource-list">${items}</ul>
+                    </div>
+                `;
+            }).join('');
+
+        externalGroups.innerHTML = groupHtml || '<p class="info-text">No external resources available.</p>';
     });
 }
 
@@ -245,7 +361,7 @@ export function renderMailManagementPage() {
                 </div>
             </div>
             <div class="button-group">
-                <a href="#landing" class="button primary-button">Back to Home</a>
+                <a href="#resources" class="button primary-button">Back to Resources</a>
             </div>
         </div>
     `;
@@ -291,7 +407,7 @@ export function renderTimeTablePage() {
     }
     hoursTable += '</tbody></table></div>';
 
-    appContent.innerHTML = `<div class="page-content-wrapper align-center"><h2 class="page-title">Time Conversion Table</h2><div class="time-table-container">${hoursTable}${minutesTable}</div></div>`;
+    appContent.innerHTML = `<div class="page-content-wrapper align-center"><h2 class="page-title">Time Conversion Table</h2><p class="info-text" style="margin-top:-0.25rem;margin-bottom:1rem">From the back of <strong>PS Form 1260</strong> (Non-Electronic Clock Rings) — made live so the current hour and minute light up automatically.</p><div class="time-table-container">${hoursTable}${minutesTable}</div><div class="button-group"><a href="#resources" class="button primary-button">Back to Resources</a></div></div>`;
 
     function updateHighlight() {
         const now = new Date();
