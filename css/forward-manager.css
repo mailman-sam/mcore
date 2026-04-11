@@ -141,3 +141,171 @@
 .rfm-expiring-row:last-child { border-bottom: none; }
 .theme-dark .rfm-expiring-row { border-bottom-color: var(--border-dark); }
 .rfm-expiring-info { min-width: 0; flex: 1; }
+
+/* ==========================================================================
+   Phase A — History panel inside the edit form
+   Collapsible <details> showing every event for the forward being edited.
+   Newest first. Each row: action label + relative timestamp; updates also
+   show a per-field diff list.
+   ========================================================================== */
+.rfm-history-details {
+    margin-top: 1rem;
+    border: 1px solid var(--border-light);
+    border-radius: 0.5rem;
+    padding: 0;
+    background: var(--light-card-bg);
+}
+.theme-dark .rfm-history-details {
+    background: var(--dark-card-bg);
+    border-color: var(--border-dark);
+}
+.rfm-history-summary {
+    cursor: pointer;
+    padding: 0.65rem 0.85rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--primary-blue);
+    user-select: none;
+    list-style: none;
+}
+.theme-dark .rfm-history-summary { color: #6ea8fe; }
+.rfm-history-summary::-webkit-details-marker { display: none; }
+.rfm-history-summary::before {
+    content: '▸ ';
+    display: inline-block;
+    transition: transform 0.15s ease;
+    margin-right: 0.2rem;
+}
+.rfm-history-details[open] .rfm-history-summary::before {
+    transform: rotate(90deg);
+}
+.rfm-history-count {
+    font-weight: 400;
+    opacity: 0.7;
+    margin-left: 0.25rem;
+}
+.rfm-history-list {
+    padding: 0 0.85rem 0.65rem 0.85rem;
+    max-height: 360px;
+    overflow-y: auto;
+}
+.rfm-history-row {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--border-light);
+    font-size: 0.78rem;
+}
+.rfm-history-row:last-child { border-bottom: none; }
+.theme-dark .rfm-history-row { border-bottom-color: var(--border-dark); }
+.rfm-history-row-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+}
+.rfm-history-action {
+    font-weight: 600;
+}
+.rfm-history-when {
+    font-size: 0.72rem;
+    opacity: 0.7;
+    white-space: nowrap;
+    font-family: 'SF Mono', 'Consolas', monospace;
+}
+.rfm-history-fields {
+    list-style: none;
+    padding: 0;
+    margin: 0.4rem 0 0 0;
+    font-size: 0.74rem;
+}
+.rfm-history-fields li {
+    padding: 0.15rem 0;
+    color: var(--light-text);
+    opacity: 0.85;
+    word-break: break-word;
+}
+.theme-dark .rfm-history-fields li { color: var(--dark-text); }
+.rfm-history-arrow {
+    color: var(--primary-blue);
+    margin: 0 0.2rem;
+    font-weight: 700;
+}
+.theme-dark .rfm-history-arrow { color: #6ea8fe; }
+
+/* ==========================================================================
+   Stop renaming — inline edit on Forwards-tab group headers
+   The pencil icon sits next to each stop's group title. Click → header
+   transforms into an editable input + Save / Cancel buttons. The numeric
+   route position (cbu_stop) never changes — only the display label.
+   ========================================================================== */
+.rfm-stop-header {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+}
+.rfm-stop-display-name {
+    /* inherits the h3 styling, no extra rules needed */
+}
+.rfm-stop-num-suffix {
+    font-weight: 400;
+    font-size: 0.8em;
+}
+.rfm-stop-rename-btn,
+.rfm-stop-save-btn,
+.rfm-stop-cancel-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--primary-blue);
+    padding: 0.2rem 0.5rem;
+    border-radius: 0.35rem;
+    cursor: pointer;
+    font-size: 0.95rem;
+    line-height: 1;
+    transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+    opacity: 0.55;
+}
+.rfm-stop-rename-btn:hover,
+.rfm-stop-save-btn:hover {
+    opacity: 1;
+    background: rgba(13, 110, 253, 0.1);
+    border-color: rgba(13, 110, 253, 0.3);
+}
+.theme-dark .rfm-stop-rename-btn,
+.theme-dark .rfm-stop-save-btn { color: #6ea8fe; }
+.theme-dark .rfm-stop-rename-btn:hover,
+.theme-dark .rfm-stop-save-btn:hover {
+    background: rgba(110, 168, 254, 0.15);
+    border-color: rgba(110, 168, 254, 0.4);
+}
+.rfm-stop-cancel-btn {
+    color: #6b7280;
+}
+.rfm-stop-cancel-btn:hover {
+    opacity: 1;
+    background: rgba(107, 114, 128, 0.1);
+    border-color: rgba(107, 114, 128, 0.3);
+}
+.theme-dark .rfm-stop-cancel-btn { color: #9ca3af; }
+.theme-dark .rfm-stop-cancel-btn:hover { background: rgba(156, 163, 175, 0.12); }
+.rfm-stop-rename-input {
+    font-size: 1rem;
+    font-weight: 600;
+    padding: 0.3rem 0.6rem;
+    border: 2px solid var(--primary-blue);
+    border-radius: 0.35rem;
+    background: var(--light-card-bg);
+    color: var(--light-text);
+    min-width: 140px;
+    flex: 1;
+    max-width: 260px;
+    font-family: inherit;
+}
+.theme-dark .rfm-stop-rename-input {
+    background: var(--dark-bg);
+    color: var(--dark-text);
+    border-color: #6ea8fe;
+}
+.rfm-stop-rename-input:focus {
+    outline: 2px solid rgba(13, 110, 253, 0.3);
+    outline-offset: 2px;
+}

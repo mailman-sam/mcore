@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>mCORE Test Suite</title>
+    <base href="/mcore/">
+    <link rel="shortcut icon" href="favicon.ico">
+    <style>
+        :root {
+            --pass: #22c55e;
+            --pass-bg: rgba(34, 197, 94, 0.08);
+            --fail: #dc2626;
+            --fail-bg: rgba(220, 38, 38, 0.06);
+            --primary: #0d6efd;
+            --border: #e5e7eb;
+            --muted: #6b7280;
+            --text: #1f2937;
+            --bg: #f9fafb;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --border: #374151;
+                --muted: #9ca3af;
+                --text: #f3f4f6;
+                --bg: #111827;
+                --pass-bg: rgba(34, 197, 94, 0.14);
+                --fail-bg: rgba(220, 38, 38, 0.14);
+            }
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            max-width: 820px;
+            margin: 0 auto;
+            padding: 2rem 1rem 4rem;
+            line-height: 1.55;
+            background: var(--bg);
+            color: var(--text);
+        }
+        h1 {
+            font-size: 1.6rem;
+            margin: 0 0 0.5rem 0;
+        }
+        .lede {
+            font-size: 0.9rem;
+            color: var(--muted);
+            margin-bottom: 1.5rem;
+        }
+        .lede code {
+            background: rgba(13, 110, 253, 0.1);
+            padding: 0.1rem 0.35rem;
+            border-radius: 0.25rem;
+            font-size: 0.8rem;
+        }
+
+        .summary {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1.4rem 1.5rem;
+            border-radius: 0.75rem;
+            border-left: 6px solid var(--pass);
+            background: var(--pass-bg);
+            margin-bottom: 2rem;
+        }
+        .summary.has-fail {
+            border-left-color: var(--fail);
+            background: var(--fail-bg);
+        }
+        .summary-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: var(--pass);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+        .summary.has-fail .summary-icon { background: var(--fail); }
+        .summary-content { min-width: 0; flex: 1; }
+        .summary-count {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #15803d;
+            line-height: 1.1;
+        }
+        .summary.has-fail .summary-count { color: #b91c1c; }
+        .summary-label {
+            font-size: 0.85rem;
+            opacity: 0.85;
+            margin-top: 0.2rem;
+        }
+
+        .test-group {
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border);
+            border-radius: 0.6rem;
+            overflow: hidden;
+        }
+        .test-group-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            padding: 0.75rem 1rem;
+            background: rgba(13, 110, 253, 0.06);
+            border-bottom: 1px solid var(--border);
+        }
+        .test-group-header h2 {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            margin: 0;
+            color: var(--primary);
+            font-weight: 700;
+        }
+        .test-group-count {
+            font-size: 0.78rem;
+            color: var(--muted);
+            font-weight: 600;
+            font-family: "SF Mono", Consolas, monospace;
+        }
+        .test-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.6rem;
+            padding: 0.5rem 1rem;
+            font-size: 0.82rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .test-row:last-child { border-bottom: none; }
+        .test-row.test-fail { background: var(--fail-bg); }
+        .test-icon {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 0.7rem;
+            font-weight: 700;
+            flex-shrink: 0;
+            margin-top: 0.15rem;
+        }
+        .test-pass .test-icon { background: var(--pass); }
+        .test-fail .test-icon { background: var(--fail); }
+        .test-name { flex: 1; min-width: 0; }
+        .test-pass .test-name { opacity: 0.78; }
+        .test-detail {
+            margin-top: 0.4rem;
+            font-family: "SF Mono", Consolas, monospace;
+            font-size: 0.72rem;
+            color: var(--fail);
+            background: rgba(255, 255, 255, 0.5);
+            padding: 0.4rem 0.6rem;
+            border-radius: 0.3rem;
+            border: 1px solid rgba(220, 38, 38, 0.3);
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        @media (prefers-color-scheme: dark) {
+            .test-detail { background: rgba(0, 0, 0, 0.3); }
+        }
+
+        .meta {
+            margin-top: 2rem;
+            padding: 1rem 1.25rem;
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            font-size: 0.78rem;
+            color: var(--muted);
+        }
+        .meta strong { color: var(--text); }
+        .meta a { color: var(--primary); }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>mCORE Postal-Math Test Suite</h1>
+        <p class="lede">Vanilla browser-based assertions covering the postal scheduling math at the heart of mCORE. No frameworks, no build step — open this page, the tests run, results print below. Refresh to re-run. Imports <code>postal-calc.js</code> and <code>core.js</code> as ES modules. Your real T6 routes in <code>localStorage</code> are saved and restored automatically.</p>
+
+        <div id="summary"></div>
+        <div id="results"></div>
+        <div id="meta"></div>
+    </main>
+
+    <script type="module">
+        import {
+            getPostalWorkWeekNumber,
+            getCarrierDayOff,
+            getPayPeriodInfo,
+            getNALCLabel,
+            loadT6Routes,
+            getT6RouteForDate,
+            timeToPostalFormats,
+            calcHoursRequested
+        } from './js/postal-calc.js';
+        import { getObservedHolidayDate } from './js/core.js';
+
+        // ---------------------------------------------------------------
+        // Tiny assertion framework
+        // ---------------------------------------------------------------
+        const results = [];
+
+        function assert(category, name, actual, expected) {
+            const actualStr = JSON.stringify(actual);
+            const expectedStr = JSON.stringify(expected);
+            const pass = actualStr === expectedStr;
+            results.push({ category, name, pass, actualStr, expectedStr });
+        }
+
+        function fmtDate(d) {
+            if (!d || !(d instanceof Date)) return String(d);
+            return d.toISOString().split('T')[0];
+        }
+
+        // ---------------------------------------------------------------
+        // Save user's real T6 routes so test setup never clobbers them
+        // ---------------------------------------------------------------
+        const RFM_T6_KEY = 'mcore-t6-routes';
+        const originalT6 = localStorage.getItem(RFM_T6_KEY);
+
+        try {
+            // ===========================================================
+            // Pay period math — getPayPeriodInfo
+            // Reference: 2024-12-14 = PP 1 of 2025 (Saturday, week 1)
+            // ===========================================================
+            {
+                const cat = 'Pay Period Math';
+
+                // PP 1 of 2025 — the reference date itself
+                const pp1 = getPayPeriodInfo(new Date(2024, 11, 14));
+                assert(cat, 'PP 1/2025 — number is "01"', pp1.payPeriodNumber, '01');
+                assert(cat, 'PP 1/2025 — year is 2025', pp1.payPeriodYear, 2025);
+                assert(cat, 'PP 1/2025 — start is 2024-12-14', fmtDate(pp1.startDate), '2024-12-14');
+                assert(cat, 'PP 1/2025 — end is 2024-12-27 (start + 13 days)', fmtDate(pp1.endDate), '2024-12-27');
+                assert(cat, 'PP 1/2025 — pay date is 2025-01-03 (end + 7 days)', fmtDate(pp1.payDate), '2025-01-03');
+
+                // PP 2 of 2025 — start of next 14-day period
+                const pp2 = getPayPeriodInfo(new Date(2024, 11, 28));
+                assert(cat, 'PP 2/2025 — number is "02"', pp2.payPeriodNumber, '02');
+                assert(cat, 'PP 2/2025 — start is 2024-12-28', fmtDate(pp2.startDate), '2024-12-28');
+                assert(cat, 'PP 2/2025 — pay date is 2025-01-17', fmtDate(pp2.payDate), '2025-01-17');
+
+                // Mid-period date should return the same PP, not the next one
+                const ppMid = getPayPeriodInfo(new Date(2024, 11, 20)); // a Friday inside PP1
+                assert(cat, 'Mid-PP date returns same PP (2024-12-20 → PP 1)', ppMid.payPeriodNumber, '01');
+
+                // PP 26 of 2025 (end of year)
+                const ppEnd = getPayPeriodInfo(new Date(2025, 10, 29)); // 2025-11-29 should be in PP26
+                assert(cat, 'Late-2025 date lands in PP 26', ppEnd.payPeriodNumber, '26');
+
+                // Year wrap — early Dec 2025 starts PP 1 of 2026
+                const ppWrap = getPayPeriodInfo(new Date(2025, 11, 13));
+                assert(cat, 'PP wrap — 2025-12-13 → PP 1/2026', `${ppWrap.payPeriodYear}-${ppWrap.payPeriodNumber}`, '2026-01');
+
+                // Back-walk before reference — 2024-11-30 should be PP 26 of 2024
+                const ppBack = getPayPeriodInfo(new Date(2024, 10, 30));
+                assert(cat, 'Back-walk — 2024-11-30 → PP 26/2024', `${ppBack.payPeriodYear}-${ppBack.payPeriodNumber}`, '2024-26');
+            }
+
+            // ===========================================================
+            // NALC pay-period labels — getNALCLabel
+            // Format: "{N}-{W}" where N is PP number (no leading zero),
+            // W is 1 (first 7 days) or 2 (second 7 days)
+            // ===========================================================
+            {
+                const cat = 'NALC Pay-Period Labels';
+                assert(cat, '2024-12-14 (Sat, PP1 W1) → "1-1"', getNALCLabel(new Date(2024, 11, 14)), '1-1');
+                assert(cat, '2024-12-21 (Sat, PP1 W2) → "1-2"', getNALCLabel(new Date(2024, 11, 21)), '1-2');
+                assert(cat, '2024-12-28 (Sat, PP2 W1) → "2-1"', getNALCLabel(new Date(2024, 11, 28)), '2-1');
+                assert(cat, '2025-01-04 (Sat, PP2 W2) → "2-2"', getNALCLabel(new Date(2025, 0, 4)), '2-2');
+                // Mid-week date inside PP1 — Mon 2024-12-16 is in week 1 (days 0-6 of PP)
+                assert(cat, '2024-12-16 (Mon, PP1 W1) → "1-1"', getNALCLabel(new Date(2024, 11, 16)), '1-1');
+                // Year wrap — 2025-12-13 is start of PP1 of 2026
+                assert(cat, '2025-12-13 (Sat, PP1/2026 W1) → "1-1"', getNALCLabel(new Date(2025, 11, 13)), '1-1');
+            }
+
+            // ===========================================================
+            // Postal work week number — getPostalWorkWeekNumber
+            // Reference: 2024-11-23 = Week 1 (Saturday).
+            // Function snaps any input to the most recent Saturday before
+            // computing weeks-since-reference.
+            // ===========================================================
+            {
+                const cat = 'Postal Work Week';
+                assert(cat, '2024-11-23 (Sat) → week 1', getPostalWorkWeekNumber(new Date(2024, 10, 23)), 1);
+                assert(cat, '2024-11-24 (Sun) snaps to Sat → week 1', getPostalWorkWeekNumber(new Date(2024, 10, 24)), 1);
+                assert(cat, '2024-11-29 (Fri) snaps to Sat → week 1', getPostalWorkWeekNumber(new Date(2024, 10, 29)), 1);
+                assert(cat, '2024-11-30 (Sat) → week 2', getPostalWorkWeekNumber(new Date(2024, 10, 30)), 2);
+                // 7 weeks later (2025-01-04 Sat) → week 7
+                assert(cat, '2025-01-04 (Sat) → week 7', getPostalWorkWeekNumber(new Date(2025, 0, 4)), 7);
+            }
+
+            // ===========================================================
+            // T6 cycle — getT6RouteForDate (depends on loaded t6Routes)
+            // Reference: 2025-07-05 = day 0 of the 42-day cycle
+            // T6_CYCLE_MAP[0..6]   = -1, -1, 0, 1, 2, 3, 4   (week 1)
+            // T6_CYCLE_MAP[7..13]  =  4, -1, -1, 0, 1, 2, 3  (week 2)
+            // ===========================================================
+            {
+                const cat = 'T6 42-day Cycle';
+
+                // Install test routes — saved/restored in the outer try/finally
+                localStorage.setItem(RFM_T6_KEY, JSON.stringify(['101', '102', '103', '104', '105']));
+                loadT6Routes();
+
+                // Day 0 = 2025-07-05 (Sat) — map[0] = -1 → off → null
+                assert(cat, 'Day 0 (Sat 2025-07-05) → null', getT6RouteForDate(new Date(2025, 6, 5)), null);
+                // Day 1 = Sun → Sunday rule overrides
+                assert(cat, 'Day 1 (Sun 2025-07-06) → null (Sunday)', getT6RouteForDate(new Date(2025, 6, 6)), null);
+                // Day 2 = Mon → map[2] = 0 → routes[0] = '101'
+                assert(cat, 'Day 2 (Mon 2025-07-07) → "101" (route 0)', getT6RouteForDate(new Date(2025, 6, 7)), '101');
+                assert(cat, 'Day 3 (Tue 2025-07-08) → "102"', getT6RouteForDate(new Date(2025, 6, 8)), '102');
+                assert(cat, 'Day 4 (Wed 2025-07-09) → "103"', getT6RouteForDate(new Date(2025, 6, 9)), '103');
+                assert(cat, 'Day 5 (Thu 2025-07-10) → "104"', getT6RouteForDate(new Date(2025, 6, 10)), '104');
+                assert(cat, 'Day 6 (Fri 2025-07-11) → "105"', getT6RouteForDate(new Date(2025, 6, 11)), '105');
+                // Day 7 = Sat of week 2 → map[7] = 4 → '105' (T6 covers route 5 on Saturday)
+                assert(cat, 'Day 7 (Sat 2025-07-12) → "105" (T6 covers Sat)', getT6RouteForDate(new Date(2025, 6, 12)), '105');
+                // Day 8 = Sun → null
+                assert(cat, 'Day 8 (Sun 2025-07-13) → null (Sunday)', getT6RouteForDate(new Date(2025, 6, 13)), null);
+                // Day 9 = Mon of week 2 → map[9] = -1 → T6 day off → null
+                assert(cat, 'Day 9 (Mon 2025-07-14) → null (T6 day off)', getT6RouteForDate(new Date(2025, 6, 14)), null);
+
+                // 42 days later (one full cycle) — should match day 0 → null
+                assert(cat, '42 days later (Sat 2025-08-16) → null (cycle wraps)', getT6RouteForDate(new Date(2025, 7, 16)), null);
+                // 84 days later (two full cycles) — should also match day 0
+                assert(cat, '84 days later (Sat 2025-09-27) → null (double wrap)', getT6RouteForDate(new Date(2025, 8, 27)), null);
+
+                // 44 days later = day 2 of cycle 2 → '101'
+                assert(cat, '44 days later (Mon 2025-08-18) → "101" (day 2 of cycle 2)', getT6RouteForDate(new Date(2025, 7, 18)), '101');
+            }
+
+            // ===========================================================
+            // Carrier day off — getCarrierDayOff
+            // Reference: POSTAL_WORK_WEEK_START_DATE = 2024-11-23 = W1
+            // (postal weeks start on Saturday — W1 is Sat 11/23 through
+            // Fri 11/29; W2 is Sat 11/30 through Fri 12/06; etc.)
+            //
+            // baseDayOffIndex: black=0, yellow=1, blue=2, green=3, brown=4, red=5
+            // In W1 each color is off on (baseDayOffIndex + 1) day-of-week
+            // (1=Mon, 2=Tue, ..., 6=Sat). So in W1: red off Sat, black off
+            // Mon, yellow off Tue, blue off Wed, green off Thu, brown off Fri.
+            // Each subsequent week, every color shifts +1 weekday.
+            // ===========================================================
+            {
+                const cat = 'Carrier Day Off';
+
+                // Week 1 = Sat 2024-11-23 through Fri 2024-11-29
+                // Red is off on the very first Saturday — the reference date itself
+                assert(cat, 'Red off Sat 2024-11-23 (W1 — start of postal week)', getCarrierDayOff(new Date(2024, 10, 23), 'red'), true);
+                assert(cat, 'Black off Mon 2024-11-25 (W1)', getCarrierDayOff(new Date(2024, 10, 25), 'black'), true);
+                assert(cat, 'Yellow off Tue 2024-11-26 (W1)', getCarrierDayOff(new Date(2024, 10, 26), 'yellow'), true);
+                assert(cat, 'Blue off Wed 2024-11-27 (W1)', getCarrierDayOff(new Date(2024, 10, 27), 'blue'), true);
+                assert(cat, 'Green off Thu 2024-11-28 (W1)', getCarrierDayOff(new Date(2024, 10, 28), 'green'), true);
+                assert(cat, 'Brown off Fri 2024-11-29 (W1)', getCarrierDayOff(new Date(2024, 10, 29), 'brown'), true);
+
+                // Negative check — yellow shouldn't be off on Mon (that's black's day in W1)
+                assert(cat, 'Yellow NOT off Mon 2024-11-25 (W1)', getCarrierDayOff(new Date(2024, 10, 25), 'yellow'), false);
+
+                // Sunday rule — every color reports off on a Sunday
+                assert(cat, 'Sunday rule — black off Sun 2024-12-01', getCarrierDayOff(new Date(2024, 11, 1), 'black'), true);
+                assert(cat, 'Sunday rule — red off Sun 2024-12-01', getCarrierDayOff(new Date(2024, 11, 1), 'red'), true);
+
+                // Week 2 = Sat 2024-11-30 through Fri 2024-12-06
+                // Every color rotates +1 weekday
+                assert(cat, 'Brown off Sat 2024-11-30 (W2 rotation, was Fri in W1)', getCarrierDayOff(new Date(2024, 10, 30), 'brown'), true);
+                assert(cat, 'Red off Mon 2024-12-02 (W2 rotation, was Sat in W1)', getCarrierDayOff(new Date(2024, 11, 2), 'red'), true);
+                assert(cat, 'Black off Tue 2024-12-03 (W2 rotation, was Mon in W1)', getCarrierDayOff(new Date(2024, 11, 3), 'black'), true);
+
+                // Carrier "none" — never reports off on a weekday
+                assert(cat, '"none" carrier on a weekday → false', getCarrierDayOff(new Date(2024, 10, 25), 'none'), false);
+            }
+
+            // ===========================================================
+            // Observed holiday date — getObservedHolidayDate
+            // Saturday holidays observe on Friday (back 1 day)
+            // Sunday holidays observe on Monday (forward 1 day)
+            // Weekday holidays observe as-is
+            // ===========================================================
+            {
+                const cat = 'Observed Holiday Date';
+                // Sat → Fri shift
+                assert(cat, 'Sat 2022-01-01 (New Year) → Fri 2021-12-31', fmtDate(getObservedHolidayDate(new Date(2022, 0, 1))), '2021-12-31');
+                // Sun → Mon shift
+                assert(cat, 'Sun 2023-01-01 (New Year) → Mon 2023-01-02', fmtDate(getObservedHolidayDate(new Date(2023, 0, 1))), '2023-01-02');
+                // Real federal holiday: Independence Day 2026 falls on Saturday
+                assert(cat, 'Sat 2026-07-04 (Independence Day) → Fri 2026-07-03', fmtDate(getObservedHolidayDate(new Date(2026, 6, 4))), '2026-07-03');
+                // Christmas 2027 falls on Saturday
+                assert(cat, 'Sat 2027-12-25 (Christmas) → Fri 2027-12-24', fmtDate(getObservedHolidayDate(new Date(2027, 11, 25))), '2027-12-24');
+                // Weekday holiday is unchanged
+                assert(cat, 'Wed 2024-12-25 (Christmas) → no shift', fmtDate(getObservedHolidayDate(new Date(2024, 11, 25))), '2024-12-25');
+                assert(cat, 'Tue 2024-12-24 → no shift', fmtDate(getObservedHolidayDate(new Date(2024, 11, 24))), '2024-12-24');
+            }
+
+            // ===========================================================
+            // Time conversion — timeToPostalFormats + calcHoursRequested
+            // ===========================================================
+            {
+                const cat = 'Time Conversion (Form 1260 / Form 3971)';
+
+                // 8:30 AM — military 0830, USPS hundredths 0850 (30/60*100=50)
+                const t830 = timeToPostalFormats('08:30');
+                assert(cat, '08:30 → military 0830', t830.military, '0830');
+                assert(cat, '08:30 → USPS 0850 (30 min = 50 hundredths)', t830.usps, '0850');
+
+                // 14:00 (2 PM) — both formats end in 00
+                const t1400 = timeToPostalFormats('14:00');
+                assert(cat, '14:00 → military 1400 / USPS 1400', `${t1400.military}/${t1400.usps}`, '1400/1400');
+
+                // 23:45 — 45 min = 75 hundredths
+                const t2345 = timeToPostalFormats('23:45');
+                assert(cat, '23:45 → military 2345 / USPS 2375', `${t2345.military}/${t2345.usps}`, '2345/2375');
+
+                // 4-hour leave request
+                assert(cat, '4-hour leave (08:00 → 12:00) → "4 hrs 00 hun  (4.00)"',
+                    calcHoursRequested('2024-01-01', '08:00', '2024-01-01', '12:00'),
+                    '4 hrs 00 hun  (4.00)');
+
+                // 30-minute leave (0 hours, 50 hundredths)
+                assert(cat, '30-min leave (08:00 → 08:30) → "0 hrs 50 hun  (0.50)"',
+                    calcHoursRequested('2024-01-01', '08:00', '2024-01-01', '08:30'),
+                    '0 hrs 50 hun  (0.50)');
+
+                // 1-hour leave — singular "hr"
+                assert(cat, '1-hour leave (08:00 → 09:00) → "1 hr 00 hun  (1.00)" (singular hr)',
+                    calcHoursRequested('2024-01-01', '08:00', '2024-01-01', '09:00'),
+                    '1 hr 00 hun  (1.00)');
+
+                // Negative duration → null
+                assert(cat, 'Negative duration (12:00 → 08:00) → null',
+                    calcHoursRequested('2024-01-01', '12:00', '2024-01-01', '08:00'),
+                    null);
+            }
+
+        } finally {
+            // Restore the user's real T6 routes — runs even if a test threw
+            if (originalT6 === null) {
+                localStorage.removeItem(RFM_T6_KEY);
+            } else {
+                localStorage.setItem(RFM_T6_KEY, originalT6);
+            }
+            loadT6Routes();
+        }
+
+        // ---------------------------------------------------------------
+        // Render results
+        // ---------------------------------------------------------------
+        function escapeHtml(s) {
+            const d = document.createElement('div');
+            d.textContent = String(s);
+            return d.innerHTML;
+        }
+
+        function render() {
+            const total = results.length;
+            const passed = results.filter(r => r.pass).length;
+            const failed = total - passed;
+            const allPass = failed === 0;
+
+            // Summary banner
+            document.getElementById('summary').innerHTML = `
+                <div class="summary ${allPass ? '' : 'has-fail'}">
+                    <div class="summary-icon">${allPass ? '&#10003;' : '&#10007;'}</div>
+                    <div class="summary-content">
+                        <div class="summary-count">${passed} / ${total} passing</div>
+                        <div class="summary-label">${allPass ? 'All postal-math assertions pass.' : `${failed} failing — see details below.`}</div>
+                    </div>
+                </div>
+            `;
+
+            // Group results by category and render each group
+            const groups = {};
+            const groupOrder = [];
+            results.forEach(r => {
+                if (!groups[r.category]) {
+                    groups[r.category] = [];
+                    groupOrder.push(r.category);
+                }
+                groups[r.category].push(r);
+            });
+
+            let html = '';
+            groupOrder.forEach(cat => {
+                const group = groups[cat];
+                const groupPass = group.filter(r => r.pass).length;
+                html += `<div class="test-group">`;
+                html += `<div class="test-group-header"><h2>${escapeHtml(cat)}</h2><span class="test-group-count">${groupPass} / ${group.length}</span></div>`;
+                group.forEach(r => {
+                    const cls = r.pass ? 'test-pass' : 'test-fail';
+                    const icon = r.pass ? '&#10003;' : '&#10007;';
+                    html += `<div class="test-row ${cls}">`;
+                    html += `<span class="test-icon">${icon}</span>`;
+                    html += `<div class="test-name">${escapeHtml(r.name)}`;
+                    if (!r.pass) {
+                        html += `<div class="test-detail">expected: ${escapeHtml(r.expectedStr)}\nactual:   ${escapeHtml(r.actualStr)}</div>`;
+                    }
+                    html += `</div>`;
+                    html += `</div>`;
+                });
+                html += `</div>`;
+            });
+            document.getElementById('results').innerHTML = html;
+
+            document.getElementById('meta').innerHTML = `
+                <div class="meta">
+                    <strong>Test methodology.</strong> These assertions exercise the pure functions in <code>js/postal-calc.js</code> and <code>js/core.js</code> against expected values computed from the reference dates declared in the source: <code>T6_CYCLE_REFERENCE_START_DATE = 2025-07-05</code>, <code>POSTAL_WORK_WEEK_START_DATE = 2024-11-23</code>, <code>PP_REFERENCE_DATE = 2024-12-14 (PP 1 of 2025)</code>. If any test fails after a code change, the failure points to either a regression in the math or a stale reference date.
+                    <br><br>
+                    <strong>Real-world verification.</strong> The expected values match what carriers would write down on the floor — but the carrier (Sam) is the source of truth. Eyeball each assertion. If any expected value disagrees with a real paystub, calendar, or T6 schedule, that's a bug to fix.
+                    <br><br>
+                    <strong>localStorage safety.</strong> The T6 cycle tests temporarily install a fake route array (<code>['101','102','103','104','105']</code>) so the assertions have known outputs. The original value of <code>mcore-t6-routes</code> is saved before the tests run and restored in a <code>finally</code> block — even a thrown exception in the middle of the test suite cannot leave your real routes corrupted.
+                </div>
+            `;
+        }
+
+        render();
+    </script>
+</body>
+</html>

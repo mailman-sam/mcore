@@ -325,3 +325,237 @@
     padding: 0;
     list-style: none;
 }
+
+/* ==========================================================================
+   Privacy Audit Page — Verifiable Privacy Mode
+   Converts "all data stays on your device" into an auditable dashboard.
+   Designed to be screenshotable for carrier-to-carrier trust signals.
+   USPS blue accents, green/red states, full light/dark support.
+   ========================================================================== */
+
+.privacy-banner {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.2rem 1.3rem;
+    border-radius: 0.75rem;
+    border: 1px solid var(--border-light);
+    border-left-width: 6px;
+    margin-bottom: 1.5rem;
+    background: var(--light-card-bg);
+}
+.theme-dark .privacy-banner {
+    background: var(--dark-card-bg);
+    border-color: var(--border-dark);
+}
+.privacy-banner-ok {
+    border-left-color: #22c55e;
+    background: rgba(34, 197, 94, 0.06);
+}
+.theme-dark .privacy-banner-ok {
+    background: rgba(34, 197, 94, 0.12);
+    border-left-color: #22c55e;
+}
+.privacy-banner-alert {
+    border-left-color: #dc2626;
+    background: rgba(220, 38, 38, 0.06);
+}
+.theme-dark .privacy-banner-alert {
+    background: rgba(220, 38, 38, 0.14);
+    border-left-color: #dc2626;
+}
+
+.privacy-banner-icon {
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #22c55e;
+    color: #fff;
+    font-weight: 700;
+    font-size: 1.6rem;
+    line-height: 1;
+}
+.privacy-banner-alert .privacy-banner-icon { background: #dc2626; }
+
+.privacy-banner-content { min-width: 0; flex: 1; }
+.privacy-banner-content h3 {
+    margin: 0 0 0.25rem 0;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #15803d;
+}
+.theme-dark .privacy-banner-content h3 { color: #4ade80; }
+.privacy-banner-alert .privacy-banner-content h3 { color: #b91c1c; }
+.theme-dark .privacy-banner-alert .privacy-banner-content h3 { color: #f87171; }
+.privacy-banner-content p {
+    margin: 0;
+    font-size: 0.85rem;
+    opacity: 0.88;
+    line-height: 1.45;
+}
+
+.privacy-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.7rem;
+    margin-bottom: 1.5rem;
+}
+@media (min-width: 640px) {
+    .privacy-stats-grid { grid-template-columns: repeat(4, 1fr); }
+}
+.privacy-stat {
+    background: var(--light-card-bg);
+    border: 1px solid var(--border-light);
+    border-radius: 0.5rem;
+    padding: 0.85rem 0.7rem;
+    text-align: center;
+}
+.theme-dark .privacy-stat {
+    background: var(--dark-card-bg);
+    border-color: var(--border-dark);
+}
+.privacy-stat-label {
+    display: block;
+    font-size: 0.66rem;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    opacity: 0.7;
+    margin-bottom: 0.35rem;
+}
+.privacy-stat-value {
+    display: block;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--primary-blue);
+    line-height: 1.1;
+}
+.theme-dark .privacy-stat-value { color: #6ea8fe; }
+.privacy-stat-value.privacy-stat-zero { color: #15803d; }
+.theme-dark .privacy-stat-value.privacy-stat-zero { color: #4ade80; }
+
+.privacy-card {
+    background: var(--light-card-bg);
+    border: 1px solid var(--border-light);
+    border-radius: 0.75rem;
+    padding: 1.1rem 1.25rem;
+    margin-bottom: 1rem;
+}
+.theme-dark .privacy-card {
+    background: var(--dark-card-bg);
+    border-color: var(--border-dark);
+}
+.privacy-card h3 {
+    margin: 0 0 0.5rem 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+.privacy-card p {
+    font-size: 0.86rem;
+    line-height: 1.55;
+    margin: 0.5rem 0;
+}
+.privacy-card p:last-child { margin-bottom: 0; }
+.privacy-card ol,
+.privacy-card ul {
+    font-size: 0.86rem;
+    line-height: 1.7;
+    padding-left: 1.3rem;
+    margin: 0.5rem 0;
+}
+.privacy-card code {
+    background: var(--light-bg);
+    padding: 0.1rem 0.35rem;
+    border-radius: 0.25rem;
+    font-family: 'SF Mono', 'Consolas', monospace;
+    font-size: 0.78rem;
+}
+.theme-dark .privacy-card code { background: var(--dark-bg); }
+
+.privacy-request-list {
+    display: flex;
+    flex-direction: column;
+    margin-top: 0.75rem;
+    max-height: 440px;
+    overflow-y: auto;
+    border: 1px solid var(--border-light);
+    border-radius: 0.5rem;
+}
+.theme-dark .privacy-request-list { border-color: var(--border-dark); }
+
+.privacy-request {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.55rem 0.75rem;
+    border-bottom: 1px solid var(--border-light);
+    font-size: 0.78rem;
+}
+.theme-dark .privacy-request { border-bottom-color: var(--border-dark); }
+.privacy-request:last-child { border-bottom: none; }
+.privacy-request-alert { background: rgba(220, 38, 38, 0.08); }
+.theme-dark .privacy-request-alert { background: rgba(220, 38, 38, 0.14); }
+
+.privacy-request-status {
+    width: 18px;
+    height: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #22c55e;
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+.privacy-request-alert .privacy-request-status { background: #dc2626; }
+
+.privacy-request-method {
+    font-family: 'SF Mono', 'Consolas', monospace;
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--primary-blue);
+    min-width: 34px;
+    flex-shrink: 0;
+}
+.theme-dark .privacy-request-method { color: #6ea8fe; }
+
+.privacy-request-url {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: 'SF Mono', 'Consolas', monospace;
+    font-size: 0.72rem;
+}
+
+.privacy-request-loadtag {
+    font-size: 0.58rem;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: #6b7280;
+    background: var(--light-bg);
+    padding: 0.08rem 0.35rem;
+    border-radius: 0.25rem;
+    flex-shrink: 0;
+    font-weight: 600;
+}
+.theme-dark .privacy-request-loadtag {
+    background: var(--dark-bg);
+    color: #9ca3af;
+}
+
+.privacy-request-bytes {
+    font-size: 0.7rem;
+    opacity: 0.72;
+    white-space: nowrap;
+    min-width: 48px;
+    text-align: right;
+    flex-shrink: 0;
+    font-family: 'SF Mono', 'Consolas', monospace;
+}

@@ -23,6 +23,64 @@
     <title>mCORE - Mail Carrier Operational Resource & Encyclopedia</title>
     <link rel="shortcut icon" href="favicon.ico">
     <link rel="manifest" href="manifest.json">
+
+    <!-- Schema.org WebApplication metadata — helps search engines and
+         agentic web crawlers understand what mCORE is, what it does, who
+         it's for, and that it's a free, open-source, privacy-first tool. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "mCORE — Mail Carrier Operational Resource & Encyclopedia",
+      "alternateName": "mCORE",
+      "url": "https://mailman-sam.github.io/mcore/",
+      "description": "A free, privacy-focused Progressive Web App for USPS mail carriers. Dynamic carrier calendar with 6-color rotation, T6 42-day cycle, and letter schedule. NALC pay period overlays on Saturdays. Route Forward Manager with auto-inactivate on expiration and AI-OCR bulk import. PS Form 3971 leave request tool with USPS hundredths time math. PS Form 1260 LIVE time conversion table. Mail management reference guide. Pay period tracker. 800+ USPS acronyms database. Verifiable Privacy Mode. All data stays on the user's device — no tracking, no ads, no account required.",
+      "applicationCategory": "BusinessApplication",
+      "applicationSubCategory": "USPS Carrier Tools",
+      "operatingSystem": "Any (Progressive Web App)",
+      "browserRequirements": "Modern browser with JavaScript enabled",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "author": {
+        "@type": "Person",
+        "name": "mailman-sam",
+        "url": "https://github.com/mailman-sam",
+        "jobTitle": "USPS Letter Carrier"
+      },
+      "publisher": {
+        "@type": "Person",
+        "name": "mailman-sam"
+      },
+      "license": "https://opensource.org/licenses/MIT",
+      "softwareVersion": "2.0",
+      "codeRepository": "https://github.com/mailman-sam/mcore",
+      "image": "https://mailman-sam.github.io/mcore/icons/mcore-logo.png",
+      "featureList": [
+        "Dynamic carrier calendar with 6-color rotation, T6 42-day cycle, and custom letter schedule",
+        "NALC pay period overlays with exact PP-Week format for grievance documentation",
+        "Route Forward Manager — track every USPS forwarding sticker with auto-inactivate on expiration",
+        "AI-powered OCR bulk import from PS Form 3982 sticker photos (handles single stickers, loose batches, pink cards, and handwritten cards)",
+        "PS Form 3971 digital leave request tool with automatic USPS hundredths time math",
+        "PS Form 1260 LIVE time conversion table with current hour and minute auto-highlighted",
+        "Mail Management Guide covering COA, Hold Mail, Informed Delivery, and common carrier forms",
+        "Pay period tracker with current period highlighting",
+        "Searchable USPS acronyms database (800+ entries)",
+        "Verifiable Privacy Mode with auditable network request log",
+        "Offline functionality via service worker cache-first strategy",
+        "Installable Progressive Web App for mobile and desktop",
+        "Light and dark themes with custom carrier color HSL tuning"
+      ],
+      "audience": {
+        "@type": "Audience",
+        "audienceType": "USPS Mail Carriers, Letter Carriers, City Carriers, City Carrier Assistants (CCA), Part-Time Flexible carriers (PTF), T6 regulars, Rural Letter Carriers"
+      },
+      "keywords": "USPS, mail carrier, letter carrier, postal calendar, T6 schedule, NALC, NRLCA, CCA, PTF, rural carrier, PS Form 3971, PS Form 1260, PS Form 3982, mail forwarding, USPS hundredths time, carrier color rotation, pay period, grievance, clock rings"
+    }
+    </script>
     <link rel="stylesheet" href="css/base.css">
     <link rel="stylesheet" href="css/calendar.css">
     <link rel="stylesheet" href="css/forward-manager.css">
@@ -59,7 +117,8 @@
             <div class="footer-accent-line"></div>
             <div class="container">
                 <p>&copy; <span id="current-year"></span> mCORE. All Rights Reserved.</p>
-                <p>Version <span id="app-version"></span> | <a href="#" id="contact-email-link" class="footer-link">Contact</a> | <a href="https://buy.stripe.com/4gM28q8pKcFM08x0LteZ200" target="_blank" rel="noopener noreferrer" class="footer-link">Donate</a> | <a href="LICENSE.md" target="_blank" class="footer-link">License (MIT)</a> | <a href="https://github.com/mailman-sam/mcore" target="_blank" class="footer-link">git</a></p>
+                <p class="footer-line-actions">Version <span id="app-version"></span> | <a href="#" id="contact-email-link" class="footer-link">Contact</a> | <a href="https://buy.stripe.com/4gM28q8pKcFM08x0LteZ200" target="_blank" rel="noopener noreferrer" class="footer-link">Donate</a> | <a href="#privacy" class="footer-link">Privacy</a></p>
+                <p class="footer-line-meta"><a href="LICENSE.md" target="_blank" class="footer-link">License (MIT)</a> | <a href="https://github.com/mailman-sam/mcore/wiki" target="_blank" rel="noopener noreferrer" class="footer-link">Wiki</a> | <a href="https://github.com/mailman-sam/mcore" target="_blank" rel="noopener noreferrer" class="footer-link">git</a></p>
                 <p>Built with <span class="red-heart">&#10084;</span> by a mail carrier, for ALL mail carriers.</p>
                                 <p>Not affiliated with any Union or any Official Entity.</p>
             </div>

@@ -853,10 +853,20 @@ input[type=text]:focus {
 }
 
 .footer p {
-    margin: 0.5rem 0;
+    margin: 0.35rem 0;
+    line-height: 1.55;
+}
+.footer-line-actions,
+.footer-line-meta {
+    /* Allow the line to wrap on narrow screens instead of being truncated,
+       but keep individual link+separator pairs together by preventing breaks
+       inside the inline links themselves. */
+    word-spacing: 0.05em;
+}
+.footer-line-actions .footer-link,
+.footer-line-meta .footer-link {
+    display: inline-block;
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
 }
 
 .footer-link {

@@ -1,11 +1,16 @@
 // app.js — Entry point, router, initialization
 
+// Privacy audit must be imported FIRST so its fetch wrapper is installed
+// before any other module (or the DOMContentLoaded handler) gets a chance
+// to make a network request. The module evaluation itself also seeds the
+// audit log from the Performance API to capture the initial page load.
+import { renderPrivacyPage } from './privacy-audit.js';
 import { appContent, appConfig, fetchAppConfig } from './core.js';
 import { initPreferences, toggleTheme } from './theme.js';
 import { renderCalendarPage, closeDayDetailsLightbox } from './calendar.js';
 import { renderPayPeriodsPage } from './pay-periods.js';
 import { renderForm3971Page } from './form3971.js';
-import { renderForwardManagerPage, getForwardManagerBadge } from './forward-manager.js';
+import { renderForwardManagerPage, getForwardManagerBadge, autoInactivateExpiredForwards } from './forward-manager.js';
 import {
     renderLandingPage, renderDisclaimerPage, renderResourcesPage,
     renderAcronymsPage, renderMailManagementPage, renderTimeTablePage,
@@ -98,6 +103,8 @@ function router() {
         renderForm3971Page();
     } else if (hash === '#disclaimer') {
         renderDisclaimerPage();
+    } else if (hash.startsWith('#privacy')) {
+        renderPrivacyPage();
     } else if (hash.startsWith('#mail-management')) {
         renderMailManagementPage();
     } else if (hash.startsWith('#forward-manager')) {
@@ -136,6 +143,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     initPreferences();
+    // Auto-inactivate any forwards whose expiration date has passed. Runs
+    // once per app load so the badge registration below sees a clean state.
+    autoInactivateExpiredForwards();
     registerAllToolBadges();
     router();
     // Refresh the badges whenever a tool's data changes, OR whenever
