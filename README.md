@@ -1,8 +1,23 @@
 # mCORE - Mail Carrier Operational Resource & Encyclopedia
 
-[**Live App**](https://mailman-sam.github.io/mcore/) · [**Wiki**](https://github.com/mailman-sam/mcore/wiki) · [**Releases**](https://github.com/mailman-sam/mcore/releases)
+[**Live App**](https://mailman-sam.github.io/mcore/) · [**Wiki**](https://github.com/mailman-sam/mcore/wiki) · [**Privacy Audit**](https://mailman-sam.github.io/mcore/#privacy) · [**Releases**](https://github.com/mailman-sam/mcore/releases)
 
-> **v2.0.0** — mCORE has been refactored into a clean modular ES architecture. 9 focused modules, no build step, no dependencies, zero behavior changes. Every feature, every saved setting, every forwarding record is preserved exactly. See the [v2.0 release notes](https://github.com/mailman-sam/mcore/releases/tag/v2.0.0) for the full changelog.
+> **mCORE is currently at v2.0.17.**
+>
+> A free, privacy-focused, open-source web app for USPS mail carriers. **Built by a carrier, for carriers.** No login. No tracking. No ads. Works offline. Every byte of your data lives in your browser and never leaves your device — and you can verify it yourself on the [Privacy Audit page](https://mailman-sam.github.io/mcore/#privacy).
+>
+> ### What's been added since v2.0.0
+>
+> | Version | Headline change |
+> |---|---|
+> | **v2.0.17** | **Stop renaming** — pencil-icon inline rename on the Forwards-tab group headers. Call stop 23 "Allen Apts" or stop 34 "Latigo Section." Route position never changes; the label is yours. |
+> | **v2.0.16** | **Grandfathered label honesty** — pre-event-log records are visibly tagged in the History view, never silently labelled as fresh creations. |
+> | **v2.0.15** | **Route Forward Manager event log + History view** — every change to a forward (create, edit, inactivate, reactivate, delete) writes an append-only event. The edit form has a History panel showing the chronological audit trail per forward. Foundation for future device sync. |
+> | **v2.0.14** | **agents.json + Schema.org JSON-LD** — first carrier tool to ship a hand-rolled agent-discoverability manifest plus structured metadata for search engines. Footer restructured into two clean rows so links never get truncated on narrow phones. |
+> | **v2.0.13** | **Verifiable Privacy Mode** — the `/#privacy` page wraps `window.fetch` and shows a live audit of every network request the app makes. Sent off-device: always 0. The page tells you how to verify the audit is honest using your browser's own DevTools. |
+> | **v2.0.10** | **Auto-inactivate on expiry** — when a forward's expiration date passes, mCORE moves it to inactive on the next app load. Tagged "Expired" so the Recently Inactive widget tells you what just rolled off your route. |
+> | **v2.0.8** | **CSS modularization** — `style.css` (2,333 lines) split into 5 feature files for maintainability. |
+> | **v2.0.x** | Resources page rebuilt with 4 featured tool cards · tool-badge registry · enhanced AI-OCR prompt that handles single stickers, multiple loose stickers, pink cards, handwritten cards, and mixed cards · sitemap expanded · Wiki link in footer · Privacy link in footer. |
 
 ## Project Overview
 
@@ -31,17 +46,30 @@ mCORE is packed with features designed to make a mail carrier's job a little eas
 
 * **Event Highlighting & Filtering:** Automatically displays Federal Holidays, seasonal changes, Daylight Saving Time, paydays, and other events. A responsive control panel allows you to toggle the visibility of different event types and adjust the opacity of event background images.
 
-* **NALC Pay Period Overlays (NEW):** Displays the official NALC pay period and week number (e.g., "5-1", "5-2") directly on the calendar for easy grievance documentation and scheduling. Automatically calculates past and future dates without manual updates.
+* **NALC Pay Period Overlays:** Displays the official NALC pay period and week number (e.g., "5-1", "5-2") directly on the calendar for easy grievance documentation and scheduling. Automatically calculates past and future dates without manual updates.
 
-* **Time Conversion Table:** An internal tool that displays a detailed breakdown of minutes to hundredths and ordinary time to 24-hour time, with the current hour and minute highlighted in real-time.
+* **Route Forward Manager:** A complete digital tracker for USPS forwarding stickers (PS Form 3982). Replaces the binder of pink cards.
+    * **Dashboard leads with Expiring Soon** as a color-coded headline card (green / amber / red) so you can glance once and know if anything needs attention on the route.
+    * **Auto-inactivate on expiry.** When a forward's expiration date passes, mCORE moves it to Inactive automatically on the next app load and tags it "Expired" in the Recently Inactive widget.
+    * **History view per forward.** Every change is logged. Open any forward in edit mode and expand the History panel to see the chronological audit trail — every edit, every inactivation, every reactivation, when and what changed.
+    * **Stop renaming.** Click the pencil icon next to any stop's group header to rename it ("Allen Apts", "Latigo Section", whatever you actually call it). The route position is preserved; only the label changes.
+    * **Search, filter, group by CBU stop.** JSON import/export for backup and device migration.
+    * **AI-OCR bulk import** from sticker photos. The built-in prompt handles single stickers, multiple loose stickers, pink cards with stickers, **handwritten pink cards**, and mixed cards. Paste the prompt into any AI chatbot, paste the result back. Done.
+    * **Every record stays on your device.** Verifiable on the [Privacy Audit page](https://mailman-sam.github.io/mcore/#privacy).
 
-* **Mail Management Guide:** An internal guide that provides essential information for carriers on key services such as Change of Address, Hold Mail, Informed Delivery, and common carrier forms.
+* **Verifiable Privacy Mode:** The `/#privacy` page is a live audit of every network request mCORE makes in your browser. Green banner: "All data stays on this device." Stat grid showing **Sent off-device: 0** and **Cross-origin: 0** in green. Recent requests log so you can compare to your browser's DevTools Network tab. The page explicitly tells you not to trust it and how to verify the audit is honest yourself. Screenshotable trust signal — built so any carrier can post it to a forum as proof.
+
+* **PS Form 1260 — LIVE Time Conversion Table:** The chart from the back of PS Form 1260 (Non-Electronic Clock Rings) made live — the current hour and minute highlight themselves in real time.
+
+* **PS Form 3971 — Leave Request Tool:** A digital reference mirroring Form 3971. Auto-calculates hours requested in both military and USPS hundredths formats. Your EIN, Pay Loc., and D/A Code are remembered between visits.
+
+* **Mail Management Guide:** A quick reference for key USPS services — Change of Address, Hold Mail, Informed Delivery — and the most common carrier forms, organized by category.
 
 * **Pay Period Tracker:** A continuous, scrollable table of pay periods with start dates, end dates, and pay dates clearly marked. The current pay period is always highlighted.
 
-* **Acronyms Database:** A searchable and sortable reference for common USPS acronyms, endorsements, and forms.
+* **Acronyms Database:** A searchable and sortable reference for 800+ USPS acronyms, endorsements, and forms.
 
-* **Resource Hub:** A curated list of safe, direct links to official websites and internal app tools.
+* **Resources Page:** mCORE-built tools sit at the top as featured cards. External links (NALC, NRLCA, mail preferences, safety references) live in a collapsed accordion grouped by category.
 
 ### Technical & UI Features
 
@@ -137,7 +165,29 @@ The current pay period is always highlighted. Use the navigation buttons at the 
 
 ### Resources Page
 
-This page contains links to external websites and internal tools like the Time Conversion Table. External links will open in a new tab.
+The Resources page is organized in two layers:
+
+1. **mCORE Tools (featured)** — four tool cards in a responsive grid:
+   - **Route Forward Manager** — track forwarding stickers by route and stop
+   - **Mail Management Guide** — carrier-facing quick reference
+   - **PS Form 3971 — Leave Request** — digital replica with hundredths math
+   - **PS Form 1260 — LIVE Time Conversion Table** — the chart from the back of the clock-ring card, alive
+
+   Cards that have items needing attention (e.g., expiring forwards) show a count badge in the top-right corner. The same number shows as a badge on the **Resources** link in the main nav, so you see the signal from anywhere in the app.
+
+2. **External Resources (accordion)** — collapsed by default. Opening it reveals external links grouped by category: NALC, NRLCA, Mail Preferences, and Safety & Reference. Every external link opens in a new tab.
+
+### Privacy Audit
+
+Tap **Privacy** in the footer to open `/#privacy` — the live audit of every network request mCORE has made in your current browser session. The green banner says **"All data stays on this device"**, the stat grid shows the totals in real time, and the recent requests log lists every URL the app has fetched (all from this device, none from external servers). The page also explains how to independently verify the audit is honest using your browser's own DevTools — because **you should not have to take mCORE's word for anything**.
+
+### Forward Manager — using the History view
+
+Open the Route Forward Manager → Forwards tab → tap any forward to edit. Below the form there's a collapsible **History** panel showing every change ever made to that forward, newest first. Each row tells you the action (Created / Edited / Marked inactive / Auto-inactivated / Reactivated / Deleted), when it happened (relative timestamp like "2h ago" with the absolute date on hover), and for edits, a per-field diff showing the old and new values.
+
+### Forward Manager — renaming a stop
+
+Open the Forwards tab. Each stop's group header shows a small **pencil ✎** icon. Tap it. The header becomes an inline input. Type a name (like "Allen Apts"), press Enter or tap ✓, and the new label takes effect immediately — across the group header, the dashboard's Active by Stop badges, and the stop filter dropdown. The numeric route position (`cbu_stop`) never changes; only the display label moves. To clear a name and revert to "Stop N", tap the pencil, delete the text, and save with an empty input.
 
 ### Installing the App
 
@@ -149,29 +199,39 @@ If your browser supports Progressive Web Apps (PWAs), an "Install App" button wi
 
 This document provides a technical overview of the mCORE application, including its file structure and the role of each technology.
 
-### File Structure (v2.0)
+### File Structure (v2.0.17)
 
-The project is organized into a clean modular structure. The JavaScript is split across 9 focused ES6 modules — no bundler, no build step, just native browser modules.
+The project is organized into a clean modular structure. JavaScript is split across **13 ES6 modules**; CSS is split across **5 feature files**. No bundler, no build step — native browser modules all the way down.
 
 ```
 mcore/
-├── index.html              Single-page entry point
+├── index.html              Single-page entry point (with Schema.org JSON-LD metadata in <head>)
 ├── manifest.json           PWA manifest
 ├── service-worker.js       Offline caching (cache-first)
-├── sitemap.xml             Search engine surface map
+├── sitemap.xml             Search engine surface map (9 hash-route entries)
+├── agents.json             Agent-discoverability manifest (informal, hand-rolled)
+├── tests.html              Standalone postal-math test suite (~63 vanilla assertions)
 ├── favicon.ico
 ├── css/
-│   └── style.css           All styles, themes, responsive design
+│   ├── base.css            Variables, reset, layout, typography, primitives, header, nav, lightbox, footer, Resources nav badge, shared settings-accordion, global media queries
+│   ├── calendar.css        Carrier colors, calendar grid, day cells, customizer UI, T6 / letter inputs, filter buttons
+│   ├── forward-manager.css All .rfm-* rules + Expiring Soon headline card variants + History panel + stop rename UI
+│   ├── form3971.css        All .form-3971-* rules
+│   └── pages.css           Tables (acronyms, pay, time), featured tool card grid + per-card badges, external resources accordion, Privacy Audit page
 ├── js/
-│   ├── app.js              Entry point — router, init, service worker
-│   ├── core.js             Constants, carrier colors, reference dates, utilities
-│   ├── theme.js            Light/dark theme & custom color management
-│   ├── postal-calc.js      Postal scheduling math, pay periods, time conversion
-│   ├── calendar.js         Calendar rendering, events, display options
+│   ├── app.js              Entry point — router, init, service worker, badge refresh, tool registration
+│   ├── core.js             Constants, carrier colors, reference dates, shared utilities, app config
+│   ├── theme.js            Light/dark theme, custom carrier color management
+│   ├── postal-calc.js      Postal work week, pay periods, NALC labels, T6 cycle, time conversion
+│   ├── calendar.js         Calendar rendering, events, display options, day-off logic
 │   ├── pay-periods.js      Pay periods page
 │   ├── form3971.js         PS Form 3971 leave request tool
-│   ├── forward-manager.js  Route Forward Manager
-│   └── pages.js            Landing, disclaimer, resources, acronyms, mail mgmt, time table
+│   ├── forward-manager.js  Route Forward Manager (dashboard, History view, search, edit, OCR import)
+│   ├── rfm-events.js       Append-only event log for the Forward Manager (Phase A of sync work)
+│   ├── rfm-stops.js        Custom display names for CBU stops (preserves route position)
+│   ├── tool-badges.js      Badge registry — one-line hook for any tool that needs a "needs attention" count
+│   ├── privacy-audit.js    window.fetch wrapper + /#privacy page render (Verifiable Privacy Mode)
+│   └── pages.js            Landing, disclaimer, resources (featured cards + accordion), acronyms, mail management, time table
 ├── data/
 │   ├── app-config.json     Version & cache config
 │   ├── events.json         Holidays & calendar events
@@ -180,25 +240,107 @@ mcore/
 └── icons/                  App icons, holiday/season icons
 ```
 
-| Module | Lines | Responsibility |
-|---|---|---|
-| `app.js` | ~175 | Entry point, router, service worker registration |
-| `core.js` | ~85 | Constants, carrier colors, reference dates, shared utilities |
-| `theme.js` | ~90 | Light/dark theme, custom carrier color management |
-| `postal-calc.js` | ~205 | Postal work week, pay periods, NALC labels, T6 cycle, time conversion |
-| `calendar.js` | ~790 | Calendar rendering, events, display options, day-off logic |
-| `pay-periods.js` | ~60 | Pay period tracker page |
-| `form3971.js` | ~190 | PS Form 3971 leave request tool |
-| `forward-manager.js` | ~605 | Route Forward Manager (dashboard, search, OCR import) |
-| `pages.js` | ~325 | Landing, disclaimer, resources, acronyms, mail management, time table |
+#### JavaScript modules
+
+| Module | Responsibility |
+|---|---|
+| `app.js` | Entry point, router, service worker registration, nav badge refresh, tool badge registration. **Imports `privacy-audit.js` first** so the fetch wrapper installs before any other module makes a network request. |
+| `privacy-audit.js` | Wraps `window.fetch` to log every network request with URL, method, bytes, origin. Seeds from `performance.getEntriesByType('resource')` to capture the initial page load. Renders the `/#privacy` audit page. |
+| `core.js` | Constants, carrier colors, reference dates, shared utilities, app config |
+| `theme.js` | Light/dark theme, custom carrier color management |
+| `postal-calc.js` | Postal work week, pay periods, NALC labels, T6 cycle, time conversion. Covered by `tests.html`. |
+| `calendar.js` | Calendar rendering, events, display options, day-off logic |
+| `pay-periods.js` | Pay period tracker page |
+| `form3971.js` | PS Form 3971 leave request tool |
+| `forward-manager.js` | Route Forward Manager — dashboard, edit form with History panel, search, OCR import, stop rename UI. Every mutation goes through the event log. Exports `getForwardManagerBadge()` for the tool-badge registry. |
+| `rfm-events.js` | Append-only event log primitives — `appendEvent`, `eventCreate / eventUpdate / eventInactivate / eventReactivate / eventDelete`, `buildStateFromEvents` (replay), `migrateFromSnapshotIfNeeded` (one-shot migration from pre-event-log snapshot), `getEventsForForward` (history queries), display formatters. |
+| `rfm-stops.js` | Per-user custom display names for CBU stops. `cbu_stop` is the immutable route position; the name is a separate optional label. Storage at `mcore-rfm-stop-names`. |
+| `tool-badges.js` | Small registry: `registerToolBadge(hash, providerFn)` + `getTotalBadgeSummary()`. Every tool that needs a "needs attention" count calls `registerToolBadge` once in `app.js` and gets both a nav-link badge and a featured-card badge for free. |
+| `pages.js` | Landing, disclaimer, resources (featured cards + external accordion), acronyms, mail management, time table |
+
+#### CSS modules
+
+The stylesheet is loaded as five files in a deliberate cascade order:
+
+1. `base.css` — everything shared. Must load first (variables, reset, primitives)
+2. `calendar.css` — calendar feature styles
+3. `forward-manager.css` — Route Forward Manager styles
+4. `form3971.css` — PS Form 3971 tool styles
+5. `pages.css` — tables, featured tool cards, external resources accordion
+
+No preprocessor, no PostCSS, no build. The browser parses each file natively.
 
 ### Core Technologies
 
-* **HTML5, CSS3, JavaScript (ES6+):** The application is built with modern web standards, without relying on any external frameworks, libraries, or build tools.
+* **HTML5, CSS3, JavaScript (ES6+):** Built with modern web standards, without relying on any external frameworks, libraries, or build tools.
 * **Native ES Modules:** JavaScript is loaded with `<script type="module">`. No bundler. No npm. No webpack. Files are split for maintainability and shipped as-is to the browser.
 * **JSON:** Used as a simple and lightweight format for storing all application data.
 * **Service Worker:** A cache-first strategy ensures the application is always available offline and loads instantly on repeat visits.
-* **Local Storage:** All user data — theme, carrier selections, event filters, custom colors, T6 routes, letter schedules, Form 3971 fields, and the entire Route Forward Manager database — is saved in the browser's local storage. **No data ever leaves your device.**
+* **Local Storage:** All user data lives in the browser's local storage. Storage keys: `mcore-theme`, `mcore-selected-carrier`, `mcore-custom-colors`, `mcore-t6-routes`, `mcore-letter-schedule`, `mcore-user-controls`, `mcore-3971-ein`, `mcore-3971-pay-loc`, `mcore-3971-da-code`, `mcore-rfm-events` (the RFM event log), `mcore-rfm-forwards` (derived cache), `mcore-device-id`, `mcore-rfm-stop-names`. **No data ever leaves your device** — and you can verify it on the [Privacy Audit page](https://mailman-sam.github.io/mcore/#privacy).
+* **Schema.org JSON-LD + agents.json:** mCORE ships structured metadata in `<head>` and a hand-rolled `agents.json` manifest at the repo root so search engines and AI agents can discover and accurately describe the app.
+
+### Verifiable Privacy Mode
+
+mCORE doesn't just claim "your data stays on your device." It proves it.
+
+`js/privacy-audit.js` wraps `window.fetch` at module evaluation time — before any other module gets a chance to make a network request — and logs every request with URL, method, bytes received, bytes sent, origin, duration, and a same-origin flag. It also seeds from the Performance API at startup to capture the initial page load (CSS, JS, icons) that happened before the wrapper installed.
+
+The `/#privacy` page (reachable from the **Privacy** link in the footer) renders the audit live:
+
+- **Green banner:** "All data stays on this device" (turns red if any cross-origin request happens)
+- **4-stat grid:** Requests / Received / **Sent off-device** / **Cross-origin** — the last two are color-coded green when zero
+- **"How to verify this yourself"** card explicitly tells the user *not* to trust the page and to check via DevTools Network tab, the `js/privacy-audit.js` source on GitHub, or their phone's data usage
+- **Recent requests log** — every URL the app has fetched, with byte counts; entries from the initial page load are tagged `initial`
+
+The page is screenshotable. Carriers can post it as proof.
+
+### Route Forward Manager event log
+
+As of v2.0.15, every change to a forward in the Route Forward Manager — create, update, inactivate, reactivate, delete — is appended to a per-device event log at `mcore-rfm-events`. The current state of the forwards database is *derived* from the log by replaying every event in order.
+
+This unlocks:
+- **Per-forward History view** — open any forward in edit mode, expand the History panel, see the chronological audit trail
+- **Field-level diffs on edits** — the History view shows exactly which fields changed and what their old and new values were
+- **Honest grandfathered tagging** — records that existed before the event log are visibly labeled as "Grandfathered (pre-history record)" so the user can tell the difference between real events and migration artifacts
+- **Foundation for future device sync** (Phase B work) — merging two event logs is mathematically simpler and safer than merging snapshots
+
+### Adding a tool badge
+
+When a new mCORE tool has a "needs attention" count to surface, it exports a provider function and registers it in `app.js`:
+
+```js
+// in the tool's module
+export function getMyToolBadge() {
+    return {
+        count: howManyItemsNeedAttention,
+        level: isUrgent ? 'urgent' : (isWarning ? 'warn' : 'none')
+    };
+}
+
+// in app.js, inside registerAllToolBadges()
+registerToolBadge('#my-tool', getMyToolBadge);
+```
+
+That single line wires up both the aggregate badge on the Resources nav link and the per-card badge on the tool's featured card.
+
+---
+
+## Development
+
+### Running the test suite
+
+mCORE ships a standalone postal-math test suite at `tests.html`. It runs **63 vanilla browser-based assertions** covering pay period math, NALC pay-period labels, postal work week numbering, the T6 42-day cycle, carrier day-off rotation (including the 6-color rotation across two postal weeks to verify the rotation shift), observed federal holiday dates (Sat → Fri / Sun → Mon), and the time conversion math behind PS Form 3971 (military, hundredths, leave duration calculations).
+
+Open it in any browser served from the same origin as the app:
+
+- **Locally:** `http://localhost:8000/tests.html` (or wherever your dev server lives)
+- **Live:** `https://mailman-sam.github.io/mcore/tests.html`
+
+The page auto-runs on load and prints pass/fail to the page. No frameworks, no build step. Refresh to re-run.
+
+The test page temporarily writes to `localStorage` (for the T6 cycle tests) and **automatically restores your real T6 routes** in a `try/finally` block before exiting, so opening the page never corrupts your saved data.
+
+These tests are the correctness moat for the postal scheduling math. **If you change anything in `js/postal-calc.js`, run the tests.** If any assertion fails after your change, either the change introduced a bug or the expected value was wrong (in which case, verify against the carrier floor before "fixing" it).
 
 ---
 
