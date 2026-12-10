@@ -116,6 +116,10 @@ export function renderResourcesPage() {
 
             <section class="featured-tools-section">
                 <h3 class="featured-tools-heading">mCORE Tools</h3>
+                <a href="voice/" class="featured-tool-card voice-tool-card">
+                    <h4 class="featured-tool-title">mCORE Voice: one-tap notes</h4>
+                    <p class="featured-tool-sub">Tap the icon, talk, tap STOP. Each voice note is saved with the time and where you were, on your phone only. Open it and add it to your home screen.</p>
+                </a>
                 <div class="featured-tools-grid" id="featured-tools-grid"></div>
             </section>
 

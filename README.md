@@ -57,6 +57,14 @@ mCORE is packed with features designed to make a mail carrier's job a little eas
     * **AI-OCR bulk import** from sticker photos. The built-in prompt handles single stickers, multiple loose stickers, pink cards with stickers, **handwritten pink cards**, and mixed cards. Paste the prompt into any AI chatbot, paste the result back. Done.
     * **Every record stays on your device.** Verifiable on the [Privacy Audit page](https://mailman-sam.github.io/mcore/#privacy).
 
+* **mCORE Voice, one-tap notes:** Its own home-screen icon. Tap it and it starts recording right away; tap STOP and the note is saved with the time and a GPS reading from when you started and another from when you stopped. Built for documenting delays, instructions and route conditions the moment they happen, without digging through menus.
+    * **One tap from the home screen.** No second button. Tapping the icon while the app is already open starts a new recording. Long-press the icon for Record or My notes (Android).
+    * **Nothing is lost.** Audio is written to storage every second, so a dead battery or a killed app still leaves the recording; it is recovered the next time you open Voice.
+    * **My notes, grouped by day.** Each day is a collapsed section with the number of notes and total time. Play, download, map or delete each note.
+    * **Google Drive without a Google login.** "Back up to Google Drive" and "Share this day" use your phone's share menu, so your own Drive app does the upload. Restore from a backup file on any phone.
+    * **Stays on your phone.** Audio, times and locations live in this browser only. No account, no server, no tracking: location is read only when you record. The page's Content-Security-Policy blocks network requests to anywhere but mCORE itself.
+    * **Use it safely and lawfully.** Only while parked, for your own notes, without customer names or tracking numbers. Check your facility's rules on recording. Not legal advice.
+
 * **Verifiable Privacy Mode:** The `/#privacy` page is a live audit of every network request mCORE makes in your browser. Green banner: "All data stays on this device." Stat grid showing **Sent off-device: 0** and **Cross-origin: 0** in green. Recent requests log so you can compare to your browser's DevTools Network tab. The page explicitly tells you not to trust it and how to verify the audit is honest yourself. Screenshotable trust signal — built so any carrier can post it to a forum as proof.
 
 * **PS Form 1260 — LIVE Time Conversion Table:** The chart from the back of PS Form 1260 (Non-Electronic Clock Rings) made live — the current hour and minute highlight themselves in real time.
@@ -167,7 +175,7 @@ The current pay period is always highlighted. Use the navigation buttons at the 
 
 The Resources page is organized in two layers:
 
-1. **mCORE Tools (featured)** — four tool cards in a responsive grid:
+1. **mCORE Tools (featured)**: a full-width **mCORE Voice** card, then four tool cards in a responsive grid:
    - **Route Forward Manager** — track forwarding stickers by route and stop
    - **Mail Management Guide** — carrier-facing quick reference
    - **PS Form 3971 — Leave Request** — digital replica with hundredths math
@@ -189,6 +197,17 @@ Open the Route Forward Manager → Forwards tab → tap any forward to edit. Bel
 
 Open the Forwards tab. Each stop's group header shows a small **pencil ✎** icon. Tap it. The header becomes an inline input. Type a name (like "Allen Apts"), press Enter or tap ✓, and the new label takes effect immediately — across the group header, the dashboard's Active by Stop badges, and the stop filter dropdown. The numeric route position (`cbu_stop`) never changes; only the display label moves. To clear a name and revert to "Stop N", tap the pencil, delete the text, and save with an empty input.
 
+### mCORE Voice: one-tap notes
+
+1. Open **Resources** and tap the **mCORE Voice** card (or go to `https://mailman-sam.github.io/mcore/voice/`).
+2. Read the first screen and tap **I understand. Allow microphone and location**.
+3. Add it to your home screen: Chrome menu → **Add to Home screen** / **Install app** (on iPhone: Share → **Add to Home Screen**). It installs as its own red microphone icon, separate from mCORE.
+4. From now on, tap the icon and talk. Tap **STOP** when you're done. That's it.
+
+**My notes** lists every recording by day. **Back up to Google Drive** opens the share menu: pick Drive, then Save. **Settings** has auto-start (on by default), an optional auto-stop after 8 seconds of silence, and **Restore from a backup**. Recordings stop on their own at 10 minutes.
+
+iPhone note: iOS may ask for the microphone again when the app opens and does not support relaunching an already-open web app from its icon, so on iPhone you may see a **Tap to record** button instead of instant recording.
+
 ### Installing the App
 
 If your browser supports Progressive Web Apps (PWAs), an "Install App" button will appear in the header. Click it to add mCORE to your home screen for easy access.
@@ -208,7 +227,7 @@ mcore/
 ├── index.html              Single-page entry point (with Schema.org JSON-LD metadata in <head>)
 ├── manifest.json           PWA manifest
 ├── service-worker.js       Offline caching (cache-first)
-├── sitemap.xml             Search engine surface map (9 hash-route entries)
+├── sitemap.xml             Search engine surface map (9 hash-route entries + voice/)
 ├── agents.json             Agent-discoverability manifest (informal, hand-rolled)
 ├── tests.html              Standalone postal-math test suite (~63 vanilla assertions)
 ├── favicon.ico
@@ -232,6 +251,14 @@ mcore/
 │   ├── tool-badges.js      Badge registry — one-line hook for any tool that needs a "needs attention" count
 │   ├── privacy-audit.js    window.fetch wrapper + /#privacy page render (Verifiable Privacy Mode)
 │   └── pages.js            Landing, disclaimer, resources (featured cards + accordion), acronyms, mail management, time table
+├── voice/                  mCORE Voice: a separate installable PWA (own manifest, icon and service worker)
+│   ├── index.html          Welcome/rules, record, saved, My notes and settings screens (strict CSP)
+│   ├── voice.js            One-tap capture, per-second chunk saving + crash recovery, GPS at start/stop, notes by day, share/backup/restore
+│   ├── db.js               IndexedDB storage (notes, chunks, settings)
+│   ├── voice.css           Dark, thumb-sized UI
+│   ├── sw.js               Offline shell cache (scope /voice/)
+│   ├── manifest.webmanifest Launch handler, shortcuts (Record, My notes), icons
+│   └── icons/              Voice app icons
 ├── data/
 │   ├── app-config.json     Version & cache config
 │   ├── events.json         Holidays & calendar events

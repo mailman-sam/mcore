@@ -24,7 +24,7 @@
     "cookies": "none",
     "ads": "none",
     "user_accounts": "none",
-    "storage": "Browser localStorage only. Every user setting and the entire Route Forward Manager database lives on the user's device. No server-side storage, no external API calls for user data.",
+    "storage": "Browser localStorage only (mCORE Voice recordings: browser IndexedDB). Every user setting, the entire Route Forward Manager database and every voice note live on the user's device. No server-side storage, no external API calls for user data.",
     "auditable_at": "https://mailman-sam.github.io/mcore/#privacy",
     "notes": "mCORE ships a Verifiable Privacy Mode that wraps window.fetch at runtime and exposes a live audit log of every network request the app makes. The user can independently verify the privacy claim using the browser's own DevTools Network tab."
   },
@@ -122,6 +122,16 @@
       "size": "800+ entries"
     },
     {
+      "id": "mcore-voice",
+      "name": "mCORE Voice: one-tap notes",
+      "url": "https://mailman-sam.github.io/mcore/voice/",
+      "description": "A separate installable PWA inside mCORE. Tapping its home-screen icon starts a voice recording immediately; STOP saves it with the device-clock time and one GPS reading at the start and one at the end. Notes are grouped by day and can be backed up or shared through the phone's share menu (Google Drive, email, Files) and restored from a backup file.",
+      "inputs": ["Microphone audio (only while recording)", "Device location (one reading at start, one at stop)"],
+      "outputs": ["Audio notes with timestamps and locations, grouped by day", "Backup file (JSON) and per-day audio files plus a text summary via the share menu"],
+      "storage": "IndexedDB database 'mcore-voice' in the user's browser only. No uploads; the page's Content-Security-Policy restricts connections to its own origin.",
+      "safety": "Use only while parked, for the carrier's own notes; no customer names or tracking numbers; not legal advice."
+    },
+    {
       "id": "privacy-audit",
       "name": "Verifiable Privacy Mode",
       "url": "https://mailman-sam.github.io/mcore/#privacy",
@@ -137,6 +147,7 @@
       "Vehicle safety check reference"
     ],
     "internal_tools_featured_on_resources_page": [
+      "mCORE Voice",
       "Route Forward Manager",
       "Mail Management Guide",
       "PS Form 3971",

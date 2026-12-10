@@ -559,3 +559,6 @@
     flex-shrink: 0;
     font-family: 'SF Mono', 'Consolas', monospace;
 }
+
+/* mCORE Voice card: full width above the 2x2 grid */
+.voice-tool-card { margin-bottom: 0.85rem; border-left: 0.35rem solid #e5383b; }

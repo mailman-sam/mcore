@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="theme-color" content="#101418">
+<meta name="description" content="mCORE Voice: tap the icon and talk. Saves a voice note with the time and your location, on your phone only.">
+<title>mCORE Voice</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/voice-192.png">
+<link rel="apple-touch-icon" href="icons/voice-apple-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="mCORE Voice">
+<link rel="stylesheet" href="voice.css">
+<script type="module" src="voice.js"></script>
+</head>
+<body>
+<main id="app">
+
+  <!-- First run: what it is, the rules, one tap to allow mic + location -->
+  <section id="view-welcome" class="view" hidden>
+    <h1>mCORE <span class="accent">Voice</span></h1>
+    <p class="lead">Tap the icon, talk, tap STOP. Each note is saved with the time and where you were.</p>
+    <ul class="rules">
+      <li><strong>Use it only while parked.</strong></li>
+      <li><strong>Your own notes only.</strong> Do not record other people's conversations without their knowledge. Check your facility's rules on recording.</li>
+      <li><strong>No customer names or tracking numbers.</strong> Say the address or stop instead.</li>
+      <li><strong>Stays on this phone.</strong> Nothing is uploaded. Make a backup from My notes.</li>
+    </ul>
+    <p class="small">mCORE is independent and not affiliated with USPS or any union. This is not legal advice.</p>
+    <button id="btn-allow" class="big-btn primary" type="button">I understand. Allow microphone and location</button>
+    <p id="welcome-status" class="small status" role="status"></p>
+  </section>
+
+  <!-- Ready: shown when auto-start cannot run (iPhone, permission not yet granted, returning to the app) -->
+  <section id="view-ready" class="view" hidden>
+    <button id="btn-record" class="rec-btn" type="button" aria-label="Start recording">
+      <span class="rec-dot"></span><span class="rec-label">TAP TO RECORD</span>
+    </button>
+    <p id="ready-hint" class="small center"></p>
+    <div class="ready-links">
+      <button class="big-btn link-btn" type="button" data-go="notes">My notes</button>
+      <a class="big-btn link-btn" href="../index.html">Back to mCORE</a>
+    </div>
+  </section>
+
+  <!-- Recording -->
+  <section id="view-recording" class="view" hidden>
+    <p class="live"><span class="live-dot"></span> RECORDING</p>
+    <p id="rec-timer" class="timer" aria-live="off">0:00</p>
+    <div class="meter" aria-hidden="true"><div id="rec-meter-fill"></div></div>
+    <p id="rec-gps" class="small center">Getting location...</p>
+    <button id="btn-stop" class="stop-btn" type="button" aria-label="Stop and save">
+      <span class="stop-square"></span><span>STOP</span>
+    </button>
+    <p id="rec-autostop" class="small center"></p>
+  </section>
+
+  <!-- Saved -->
+  <section id="view-saved" class="view" hidden>
+    <p class="saved-check" aria-hidden="true">&#10003;</p>
+    <h2>Saved</h2>
+    <p id="saved-detail" class="center"></p>
+    <button id="btn-again" class="big-btn primary" type="button">Record another</button>
+    <button class="big-btn link-btn" type="button" data-go="notes">My notes</button>
+  </section>
+
+  <!-- Notes list -->
+  <section id="view-notes" class="view" hidden>
+    <header class="bar">
+      <button class="icon-btn" type="button" data-go="ready" aria-label="Back to record">&#8592;</button>
+      <h2>My notes</h2>
+      <button class="icon-btn" type="button" data-go="settings" aria-label="Settings">&#9881;</button>
+    </header>
+    <p id="storage-line" class="small"></p>
+    <div id="notes-list"></div>
+    <button id="btn-backup" class="big-btn primary" type="button">Back up to Google Drive</button>
+    <p class="small">Opens your phone's share menu: pick <strong>Drive</strong>, then Save. You can also pick email or Files. On a computer the backup downloads instead.</p>
+    <a class="big-btn link-btn" href="../index.html">Back to mCORE</a>
+  </section>
+
+  <!-- Settings -->
+  <section id="view-settings" class="view" hidden>
+    <header class="bar">
+      <button class="icon-btn" type="button" data-go="notes" aria-label="Back to notes">&#8592;</button>
+      <h2>Settings</h2>
+      <span></span>
+    </header>
+    <label class="row"><input type="checkbox" id="set-autostart"> Start recording as soon as I open the app</label>
+    <label class="row"><input type="checkbox" id="set-silence"> Stop by itself after 8 seconds of silence</label>
+    <p class="small">Recordings stop on their own after 10 minutes.</p>
+    <h3>Restore from a backup</h3>
+    <p class="small">Pick a backup file (from Drive or Files). Notes already on this phone are skipped.</p>
+    <label class="big-btn restore-btn">Choose a backup file<input type="file" id="restore-file" accept=".json,.txt,application/json,text/plain" hidden></label>
+    <p id="restore-status" class="small status" role="status"></p>
+    <h3>Install on your home screen</h3>
+    <p id="install-help" class="small"></p>
+    <button id="btn-install" class="big-btn" type="button" hidden>Add mCORE Voice to my home screen</button>
+    <h3>About</h3>
+    <p class="small">Part of <a href="../index.html#resources">mCORE</a>. Notes, audio and locations stay in this browser on this phone. No account, no server, no tracking: location is read only when you record.</p>
+  </section>
+
+</main>
+</body>
+</html>
