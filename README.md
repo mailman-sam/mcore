@@ -2,7 +2,7 @@
 
 [**Live App**](https://mailman-sam.github.io/mcore/) · [**Wiki**](https://github.com/mailman-sam/mcore/wiki) · [**Privacy Audit**](https://mailman-sam.github.io/mcore/#privacy) · [**Releases**](https://github.com/mailman-sam/mcore/releases)
 
-> **mCORE is currently at v2.0.17.**
+> **mCORE is currently at v2.0.19.**
 >
 > A free, privacy-focused, open-source web app for USPS mail carriers. **Built by a carrier, for carriers.** No login. No tracking. No ads. Works offline. Every byte of your data lives in your browser and never leaves your device — and you can verify it yourself on the [Privacy Audit page](https://mailman-sam.github.io/mcore/#privacy).
 >
@@ -10,6 +10,8 @@
 >
 > | Version | Headline change |
 > |---|---|
+> | **v2.0.19** | **Voice: speech-to-text, tamper check and optional protection**: on-phone transcripts (Quick, Balanced or Best model, downloaded once, then offline), one-tap labels with history, a hash-chained tamper check, a printable steward packet per day, and optional passphrase encryption with a recovery code. |
+> | **v2.0.18** | **mCORE Voice**: a separate one-tap voice recorder with its own home-screen icon. Saves time and GPS with every note, recovers recordings if the app is closed, backs up through your phone's share menu. |
 > | **v2.0.17** | **Stop renaming** — pencil-icon inline rename on the Forwards-tab group headers. Call stop 23 "Allen Apts" or stop 34 "Latigo Section." Route position never changes; the label is yours. |
 > | **v2.0.16** | **Grandfathered label honesty** — pre-event-log records are visibly tagged in the History view, never silently labelled as fresh creations. |
 > | **v2.0.15** | **Route Forward Manager event log + History view** — every change to a forward (create, edit, inactivate, reactivate, delete) writes an append-only event. The edit form has a History panel showing the chronological audit trail per forward. Foundation for future device sync. |
@@ -61,8 +63,13 @@ mCORE is packed with features designed to make a mail carrier's job a little eas
     * **One tap from the home screen.** No second button. Tapping the icon while the app is already open starts a new recording. Long-press the icon for Record or My notes (Android).
     * **Nothing is lost.** Audio is written to storage every second, so a dead battery or a killed app still leaves the recording; it is recovered the next time you open Voice.
     * **My notes, grouped by day.** Each day is a collapsed section with the number of notes and total time. Play, download, map or delete each note.
-    * **Google Drive without a Google login.** "Back up to Google Drive" and "Share this day" use your phone's share menu, so your own Drive app does the upload. Restore from a backup file on any phone.
-    * **Stays on your phone.** Audio, times and locations live in this browser only. No account, no server, no tracking: location is read only when you record. The page's Content-Security-Policy blocks network requests to anywhere but mCORE itself.
+    * **One-tap labels.** After STOP, tap Delay, Instruction, Safety or Route note, or type a few words. Changing a label later keeps the earlier versions.
+    * **Tamper check.** Every save, label, transcript and delete goes into a hash-chained log on the phone. My notes shows whether anything was changed after it was saved.
+    * **Steward packet.** One page per day, ready to print or save as PDF: times, lengths, locations, labels with their history, transcripts, deletions and the tamper check result.
+    * **Speech-to-text on the phone (optional).** Transcribe a note, or turn on automatic transcripts. The speech model runs on the phone, so recordings are never uploaded. Pick Quick (32 MB), Balanced or Best in Settings, with advice on each; delete models you no longer use to free space. A model downloads once from Hugging Face and then works offline.
+    * **Optional passphrase protection.** Off by default. Turn it on and recordings, locations, typed notes and transcripts are encrypted on the phone, with a one-time recovery code in case you forget the passphrase. Settings lists what it protects and what it costs before you turn it on, and it can be turned off again.
+    * **Google Drive without a Google login.** "Back up to Google Drive" and "Share this day" use your phone's share menu, so your own Drive app does the upload. Restore from a backup file on any phone. With protection on, backups are encrypted too.
+    * **Stays on your phone.** Audio, times, locations, labels and transcripts live in this browser only. No account, no server, no tracking: location is read only when you record. The page's Content-Security-Policy allows connections only to mCORE itself and to Hugging Face, which is used only to download speech models and check them for updates. No recording or text is ever sent.
     * **Use it safely and lawfully.** Only while parked, for your own notes, without customer names or tracking numbers. Check your facility's rules on recording. Not legal advice.
 
 * **Verifiable Privacy Mode:** The `/#privacy` page is a live audit of every network request mCORE makes in your browser. Green banner: "All data stays on this device." Stat grid showing **Sent off-device: 0** and **Cross-origin: 0** in green. Recent requests log so you can compare to your browser's DevTools Network tab. The page explicitly tells you not to trust it and how to verify the audit is honest yourself. Screenshotable trust signal — built so any carrier can post it to a forum as proof.
@@ -204,7 +211,11 @@ Open the Forwards tab. Each stop's group header shows a small **pencil ✎** ico
 3. Add it to your home screen: Chrome menu → **Add to Home screen** / **Install app** (on iPhone: Share → **Add to Home Screen**). It installs as its own red microphone icon, separate from mCORE.
 4. From now on, tap the icon and talk. Tap **STOP** when you're done. That's it.
 
-**My notes** lists every recording by day. **Back up to Google Drive** opens the share menu: pick Drive, then Save. **Settings** has auto-start (on by default), an optional auto-stop after 8 seconds of silence, and **Restore from a backup**. Recordings stop on their own at 10 minutes.
+**My notes** lists every recording by day, with a tamper check at the top. Each day has **Share this day** and **Steward packet (print or PDF)**. **Back up to Google Drive** opens the share menu: pick Drive, then Save. **Settings** has auto-start (on by default), an optional auto-stop after 8 seconds of silence, **Speech-to-text** (automatic transcripts and the choice of model), **Protect my notes with a passphrase** and **Restore from a backup**. Recordings stop on their own at 10 minutes.
+
+**Speech models.** Quick is the default: small, fast and fine for short notes in a quiet truck. Balanced handles numbers, street names and road noise better. Best is the most accurate and needs a phone with a strong graphics chip (WebGPU). The first transcript asks before downloading. After that the model works with no signal; when there is signal, Voice checks for a newer version and asks before downloading it. Each model card shows its size and has a **Delete** button.
+
+**Protection.** Tap **Protect my notes with a passphrase**, read what it protects and what it costs, choose a passphrase (8 characters or more) and write down the recovery code it shows once. Recording stays one tap; My notes, sharing, the steward packet and restoring ask for the passphrase. If you lose both the passphrase and the recovery code, the notes cannot be recovered.
 
 iPhone note: iOS may ask for the microphone again when the app opens and does not support relaunching an already-open web app from its icon, so on iPhone you may see a **Tap to record** button instead of instant recording.
 
@@ -218,7 +229,7 @@ If your browser supports Progressive Web Apps (PWAs), an "Install App" button wi
 
 This document provides a technical overview of the mCORE application, including its file structure and the role of each technology.
 
-### File Structure (v2.0.17)
+### File Structure (v2.0.19)
 
 The project is organized into a clean modular structure. JavaScript is split across **13 ES6 modules**; CSS is split across **5 feature files**. No bundler, no build step — native browser modules all the way down.
 
@@ -253,8 +264,16 @@ mcore/
 │   └── pages.js            Landing, disclaimer, resources (featured cards + accordion), acronyms, mail management, time table
 ├── voice/                  mCORE Voice: a separate installable PWA (own manifest, icon and service worker)
 │   ├── index.html          Welcome/rules, record, saved, My notes and settings screens (strict CSP)
-│   ├── voice.js            One-tap capture, per-second chunk saving + crash recovery, GPS at start/stop, notes by day, share/backup/restore
-│   ├── db.js               IndexedDB storage (notes, chunks, settings)
+│   ├── voice.js            One-tap capture, per-second chunk saving + crash recovery, GPS at start/stop, notes by day, labels, share/backup/restore, settings
+│   ├── db.js               IndexedDB storage (notes, chunks, settings, log)
+│   ├── log.js              Append-only SHA-256 hash-chained log (saves, labels, transcripts, deletes) + tamper check
+│   ├── vault.js            Optional passphrase protection: ECDH P-256 + AES-GCM, passphrase and recovery code (PBKDF2)
+│   ├── packet.html/.js/.css Steward packet: one printable page per day
+│   ├── stt.js              Speech-to-text front end: one job at a time in a worker
+│   ├── stt-worker.js       Runs the speech model (transformers.js + ONNX Runtime Web, WebGPU or WebAssembly)
+│   ├── stt-models.js       Model download, update check, storage use and delete
+│   ├── stt-models.json     Model list: Hugging Face repos, builds, sizes; engine file parts with SHA-256
+│   ├── stt/                Speech engine (transformers.js, ONNX Runtime Web; the wasm split into 20 MB parts) + THIRD-PARTY-LICENSES.txt
 │   ├── voice.css           Dark, thumb-sized UI
 │   ├── sw.js               Offline shell cache (scope /voice/)
 │   ├── manifest.webmanifest Launch handler, shortcuts (Record, My notes), icons

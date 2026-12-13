@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>mCORE Voice steward packet</title>
+<link rel="icon" href="icons/voice-192.png">
+<link rel="stylesheet" href="packet.css">
+<script type="module" src="packet.js"></script>
+</head>
+<body>
+<div class="toolbar no-print">
+  <a href="./?view=notes" class="tbtn">&#8592; My notes</a>
+  <label class="tcheck"><input type="checkbox" id="hide-loc"> Hide exact locations</label>
+  <button id="btn-print" class="tbtn primary" type="button">Print or save as PDF</button>
+</div>
+<section id="p-unlock" class="punlock no-print" hidden>
+  <h2>These notes are locked</h2>
+  <form id="p-unlock-form">
+    <input id="p-pass" type="password" autocomplete="current-password" placeholder="Passphrase or recovery code" aria-label="Passphrase or recovery code">
+    <button class="tbtn primary" type="submit">Unlock</button>
+  </form>
+  <p id="p-unlock-status"></p>
+</section>
+<main id="packet">
+  <header class="ph">
+    <h1>mCORE Voice log</h1>
+    <p id="p-day" class="pday"></p>
+    <div class="blanks">
+      <span>Carrier: <i></i></span><span>Route: <i></i></span><span>Office: <i></i></span>
+    </div>
+  </header>
+  <section id="p-check" class="pcheck"></section>
+  <table class="ptable">
+    <thead><tr><th>#</th><th>Time</th><th>Length</th><th>Label and note</th><th>Location</th><th>Fingerprint</th></tr></thead>
+    <tbody id="p-rows"></tbody>
+  </table>
+  <section id="p-events" class="pevents"></section>
+  <section class="phow">
+    <h2>How to read and check this record</h2>
+    <ul>
+      <li><strong>Times</strong> come from the phone's clock in the time zone shown. <strong>Length</strong> is how long the recording ran.</li>
+      <li><strong>Location</strong> is a single GPS reading taken when the recording started (or when it stopped, if none came in at the start), with its accuracy. The app does not track location between recordings.</li>
+      <li><strong>Label and note</strong> were added by the carrier after recording. If a label was changed, every earlier version is still in the log and is listed here.</li>
+      <li><strong>Machine transcript</strong> (when present) was made on the phone by the open-source speech model named with it. It can mishear words, names and numbers. The recording is the record; listen to it to confirm.</li>
+      <li><strong>Fingerprint</strong> is the start of the SHA-256 hash of the recording's audio file. Anyone can recompute it from the file and compare: on Windows <code>certutil -hashfile FILE SHA256</code>, on Mac or Linux <code>shasum -a 256 FILE</code>.</li>
+      <li><strong>Tamper check:</strong> every save, label and delete is written to a log in which each entry includes the fingerprint of the entry before it. Changing, removing or reordering anything after it was saved breaks the chain, and the app reports it.</li>
+    </ul>
+    <p id="p-foot" class="pfoot"></p>
+  </section>
+</main>
+</body>
+</html>

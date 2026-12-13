@@ -125,10 +125,10 @@
       "id": "mcore-voice",
       "name": "mCORE Voice: one-tap notes",
       "url": "https://mailman-sam.github.io/mcore/voice/",
-      "description": "A separate installable PWA inside mCORE. Tapping its home-screen icon starts a voice recording immediately; STOP saves it with the device-clock time and one GPS reading at the start and one at the end. Notes are grouped by day and can be backed up or shared through the phone's share menu (Google Drive, email, Files) and restored from a backup file.",
+      "description": "A separate installable PWA inside mCORE. Tapping its home-screen icon starts a voice recording immediately; STOP saves it with the device-clock time and one GPS reading at the start and one at the end. Notes are grouped by day and can be labeled (Delay, Instruction, Safety, Route note, or typed words; earlier versions kept), checked by an append-only SHA-256 hash-chained tamper log, printed as a one-page steward packet per day, backed up or shared through the phone's share menu (Google Drive, email, Files) and restored from a backup file. Optional on-device speech-to-text (Quick, Balanced or Best model; downloaded once from Hugging Face, then offline). Optional passphrase protection (off by default) encrypts recordings, locations, typed notes and transcripts on the device, with a one-time recovery code.",
       "inputs": ["Microphone audio (only while recording)", "Device location (one reading at start, one at stop)"],
-      "outputs": ["Audio notes with timestamps and locations, grouped by day", "Backup file (JSON) and per-day audio files plus a text summary via the share menu"],
-      "storage": "IndexedDB database 'mcore-voice' in the user's browser only. No uploads; the page's Content-Security-Policy restricts connections to its own origin.",
+      "outputs": ["Audio notes with timestamps and locations, grouped by day", "Labels and machine transcripts", "Tamper check result", "Steward packet (one printable page per day)", "Backup file (JSON, encrypted when protection is on) and per-day audio files plus a text summary via the share menu"],
+      "storage": "IndexedDB database 'mcore-voice' in the user's browser only; speech models in the browser cache 'voice-stt-1'. No uploads: the page's Content-Security-Policy restricts connections to its own origin and Hugging Face, which is used only to download speech models and check them for updates.",
       "safety": "Use only while parked, for the carrier's own notes; no customer names or tracking numbers; not legal advice."
     },
     {

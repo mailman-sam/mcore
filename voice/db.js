@@ -1,9 +1,10 @@
 // mCORE Voice storage: IndexedDB, this browser only.
 // notes:  one record per recording (metadata + final audio Blob)
+// log:    append-only, hash-chained record of every save, label, delete and import (see log.js)
 // chunks: audio pieces written every second while recording, so a crash,
 //         a killed tab or a dead battery still leaves a usable recording.
 const DB_NAME = 'mcore-voice';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 let dbp = null;
 
 function open() {
@@ -18,6 +19,7 @@ function open() {
             }
             if (!db.objectStoreNames.contains('chunks')) db.createObjectStore('chunks', { keyPath: ['note_id', 'seq'] });
             if (!db.objectStoreNames.contains('settings')) db.createObjectStore('settings');
+            if (!db.objectStoreNames.contains('log')) db.createObjectStore('log', { keyPath: 'seq' });   // v2: hash-chained log
         };
         req.onsuccess = () => resolve(req.result);
         req.onerror = () => reject(req.error);
@@ -46,10 +48,12 @@ export const deleteNote = id => tx(['notes', 'chunks'], 'readwrite', t => {
     t.objectStore('chunks').delete(IDBKeyRange.bound([id, 0], [id, Infinity]));
 });
 
-export const putChunk = (note_id, seq, blob) => tx(['chunks'], 'readwrite', t => { t.objectStore('chunks').put({ note_id, seq, blob }); });
-export const chunksFor = note_id => tx(['chunks'], 'readonly', t =>
+// iv is set when the lock is on: the piece is then encrypted.
+export const putChunk = (note_id, seq, blob, iv) => tx(['chunks'], 'readwrite', t => { t.objectStore('chunks').put({ note_id, seq, blob, iv: iv || null }); });
+export const chunkRows = note_id => tx(['chunks'], 'readonly', t =>
     req2p(t.objectStore('chunks').getAll(IDBKeyRange.bound([note_id, 0], [note_id, Infinity]))))
-    .then(rows => rows.sort((a, b) => a.seq - b.seq).map(r => r.blob));
+    .then(rows => rows.sort((a, b) => a.seq - b.seq));
+export const chunksFor = note_id => chunkRows(note_id).then(rows => rows.map(r => r.blob));
 export const clearChunks = note_id => tx(['chunks'], 'readwrite', t => {
     t.objectStore('chunks').delete(IDBKeyRange.bound([note_id, 0], [note_id, Infinity]));
 });
@@ -57,3 +61,11 @@ export const clearChunks = note_id => tx(['chunks'], 'readwrite', t => {
 export const getSetting = (key, dflt) => tx(['settings'], 'readonly', t => req2p(t.objectStore('settings').get(key)))
     .then(v => (v === undefined ? dflt : v));
 export const setSetting = (key, val) => tx(['settings'], 'readwrite', t => { t.objectStore('settings').put(val, key); });
+
+export const putLog = entry => tx(['log'], 'readwrite', t => { t.objectStore('log').add(entry); });   // add: never overwrite
+export const allLog = () => tx(['log'], 'readonly', t => req2p(t.objectStore('log').getAll()))
+    .then(rows => rows.sort((a, b) => a.seq - b.seq));
+export const lastLog = () => tx(['log'], 'readonly', t => new Promise((res, rej) => {
+    const r = t.objectStore('log').openCursor(null, 'prev');
+    r.onsuccess = () => res(r.result ? r.result.value : null); r.onerror = () => rej(r.error);
+}));

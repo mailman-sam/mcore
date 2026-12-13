@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="theme-color" content="#101418">
 <meta name="description" content="mCORE Voice: tap the icon and talk. Saves a voice note with the time and your location, on your phone only.">
 <title>mCORE Voice</title>
@@ -62,6 +62,10 @@
     <p class="saved-check" aria-hidden="true">&#10003;</p>
     <h2>Saved</h2>
     <p id="saved-detail" class="center"></p>
+    <p class="small center">What was it? (optional, one tap)</p>
+    <div id="saved-chips" class="chips center-chips"></div>
+    <p id="saved-label-status" class="small center status" role="status"></p>
+    <p id="saved-transcript" class="small center" role="status"></p>
     <button id="btn-again" class="big-btn primary" type="button">Record another</button>
     <button class="big-btn link-btn" type="button" data-go="notes">My notes</button>
   </section>
@@ -74,10 +78,33 @@
       <button class="icon-btn" type="button" data-go="settings" aria-label="Settings">&#9881;</button>
     </header>
     <p id="storage-line" class="small"></p>
+    <p id="log-check" class="log-check"></p>
     <div id="notes-list"></div>
     <button id="btn-backup" class="big-btn primary" type="button">Back up to Google Drive</button>
     <p class="small">Opens your phone's share menu: pick <strong>Drive</strong>, then Save. You can also pick email or Files. On a computer the backup downloads instead.</p>
     <a class="big-btn link-btn" href="../index.html">Back to mCORE</a>
+  </section>
+
+  <!-- Unlock (only when protection is on) -->
+  <section id="view-unlock" class="view" hidden>
+    <header class="bar">
+      <button class="icon-btn" type="button" data-go="ready" aria-label="Back to record">&#8592;</button>
+      <h2>Notes are locked</h2>
+      <button class="icon-btn" type="button" data-go="settings" aria-label="Settings">&#9881;</button>
+    </header>
+    <p class="small">Recording still works without unlocking. Type your passphrase to listen to and read your notes. Forgot it? Type your recovery code instead.</p>
+    <form id="unlock-form" class="stack">
+      <input id="unlock-pass" type="password" autocomplete="current-password" placeholder="Passphrase or recovery code" aria-label="Passphrase or recovery code">
+      <input id="unlock-code-keep" type="hidden">
+      <button id="btn-unlock" class="big-btn" type="submit">Unlock</button>
+    </form>
+    <div id="unlock-newpass" class="stack" hidden>
+      <input id="unlock-np1" type="password" autocomplete="new-password" placeholder="New passphrase" aria-label="New passphrase">
+      <input id="unlock-np2" type="password" autocomplete="new-password" placeholder="Type it again" aria-label="Type the new passphrase again">
+      <button id="unlock-np-save" class="big-btn" type="button">Save new passphrase</button>
+    </div>
+    <p id="unlock-status" class="small status" role="status"></p>
+    <p class="small">The lock closes again after 5 minutes in the background.</p>
   </section>
 
   <!-- Settings -->
@@ -90,8 +117,82 @@
     <label class="row"><input type="checkbox" id="set-autostart"> Start recording as soon as I open the app</label>
     <label class="row"><input type="checkbox" id="set-silence"> Stop by itself after 8 seconds of silence</label>
     <p class="small">Recordings stop on their own after 10 minutes.</p>
+    <h3>Speech-to-text</h3>
+    <label class="row"><input type="checkbox" id="set-stt-auto"> Transcribe new notes automatically</label>
+    <p class="small">Runs on this phone. No audio is sent anywhere. Every note in My notes also has a Transcribe button. The transcript is a helper: the recording stays the record.</p>
+    <h3>Speech model</h3>
+    <p class="small">Pick the one that fits how you work. Each is downloaded once and then works offline. Delete the ones you don't use to free space.</p>
+    <div id="stt-models"></div>
+    <p id="stt-where" class="small"></p>
+    <p id="stt-state" class="small"></p>
+    <h3>Protect my notes with a passphrase</h3>
+    <div id="lock-off" class="stack">
+      <p class="small">Off unless you turn it on. Read both lists before you do.</p>
+      <div class="lock-list good">
+        <strong>What it protects</strong>
+        <ul>
+          <li>Someone who picks up your unlocked phone, or gets a copy of its browser data or a backup file, can't play your recordings or read your locations, typed notes and transcripts.</li>
+          <li>Recording stays one tap. It never asks for the passphrase.</li>
+          <li>You get a recovery code in case you forget the passphrase.</li>
+        </ul>
+      </div>
+      <div class="lock-list bad">
+        <strong>What it costs</strong>
+        <ul>
+          <li>If you forget the passphrase <em>and</em> lose the recovery code, your notes are gone for good. Nobody can open them, not mCORE, not your phone maker.</li>
+          <li>You type the passphrase to open My notes, share a day, print a steward packet or restore a backup. It locks again after 5 minutes away.</li>
+          <li>Typed notes and transcripts you already saved stay readable in the tamper-proof record, because that record can never be rewritten. Everything saved after you turn it on is protected.</li>
+          <li>Times, lengths and label chips (Delay, Safety...) stay readable, so the app can list your notes and check them for tampering.</li>
+          <li>It does not stop someone who watches you type the passphrase, or who has your recovery code.</li>
+        </ul>
+      </div>
+      <button id="btn-lock-start" class="big-btn" type="button">Set up protection</button>
+      <div id="lock-setup" class="stack" hidden>
+        <input id="lock-pass1" type="password" autocomplete="new-password" placeholder="New passphrase (at least 8 characters)" aria-label="New passphrase">
+        <input id="lock-pass2" type="password" autocomplete="new-password" placeholder="Type it again" aria-label="Type the passphrase again">
+        <label class="row small"><input type="checkbox" id="lock-ack"> I understand: if I forget my passphrase and lose my recovery code, my notes can never be opened again.</label>
+        <button id="btn-lock-on" class="big-btn primary" type="button">Turn on protection</button>
+      </div>
+    </div>
+    <div id="lock-code" class="stack lock-code" hidden>
+      <strong>Your recovery code</strong>
+      <p class="small">Write it on paper and keep it somewhere other than your phone or truck. It opens your notes if you forget the passphrase. Anyone who has it can open them too. It is shown only this once.</p>
+      <p id="lock-code-text" class="code"></p>
+      <label class="row small"><input type="checkbox" id="lock-code-ack"> I wrote it down.</label>
+      <button id="btn-lock-code-done" class="big-btn" type="button">Done</button>
+    </div>
+    <div id="lock-on" class="stack" hidden>
+      <p class="small">Protection is on. Recordings, locations, typed notes, transcripts and backup files are encrypted.</p>
+      <button id="btn-lock-now" class="big-btn" type="button">Lock now</button>
+      <details class="change-pass">
+        <summary>Change passphrase</summary>
+        <div class="stack">
+          <input id="lock-old" type="password" autocomplete="current-password" placeholder="Current passphrase or recovery code" aria-label="Current passphrase or recovery code">
+          <input id="lock-new" type="password" autocomplete="new-password" placeholder="New passphrase" aria-label="New passphrase">
+          <button id="btn-lock-change" class="big-btn" type="button">Change it</button>
+        </div>
+      </details>
+      <details class="change-pass">
+        <summary>New recovery code</summary>
+        <div class="stack">
+          <p class="small">Lost the paper? Make a new code. The old one stops working.</p>
+          <input id="lock-code-pass" type="password" autocomplete="current-password" placeholder="Passphrase" aria-label="Passphrase">
+          <button id="btn-lock-newcode" class="big-btn" type="button">Make a new code</button>
+        </div>
+      </details>
+      <details class="change-pass">
+        <summary>Turn protection off</summary>
+        <div class="stack">
+          <p class="small">Your notes are decrypted and stored without a passphrase again.</p>
+          <input id="lock-off-pass" type="password" autocomplete="current-password" placeholder="Passphrase or recovery code" aria-label="Passphrase or recovery code">
+          <button id="btn-lock-off" class="big-btn" type="button">Turn protection off</button>
+        </div>
+      </details>
+    </div>
+    <p id="lock-status" class="small status" role="status"></p>
     <h3>Restore from a backup</h3>
-    <p class="small">Pick a backup file (from Drive or Files). Notes already on this phone are skipped.</p>
+    <p class="small">Pick a backup file (from Drive or Files). Notes already on this phone are skipped. If the backup was made with protection on, type that backup's passphrase or recovery code first.</p>
+    <input id="restore-pass" type="password" autocomplete="off" placeholder="Backup passphrase (only for a protected backup)" aria-label="Backup passphrase">
     <label class="big-btn restore-btn">Choose a backup file<input type="file" id="restore-file" accept=".json,.txt,application/json,text/plain" hidden></label>
     <p id="restore-status" class="small status" role="status"></p>
     <h3>Install on your home screen</h3>

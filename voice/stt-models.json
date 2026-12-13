@@ -1,0 +1,233 @@
+{
+ "format": 2,
+ "part_size": 20971520,
+ "hf": "https://huggingface.co",
+ "engine": [
+  {
+   "path": "stt/transformers.min.js",
+   "size": 587917,
+   "parts": 0,
+   "sha256": [
+    "8b5a3171f8876bab2b1820a7d65eb87628e3d30bb5ea85b9dd398e76eb34decb"
+   ]
+  },
+  {
+   "path": "stt/ort-wasm-simd-threaded.asyncify.mjs",
+   "size": 53057,
+   "parts": 0,
+   "sha256": [
+    "0966b6105cd936744498aa60df7a22cbd47af3374dbc64a9ab561c08a71e3611"
+   ]
+  },
+  {
+   "path": "stt/ort-wasm-simd-threaded.asyncify.wasm",
+   "size": 26861777,
+   "parts": 2,
+   "sha256": [
+    "f470a692172b892224311a01c8520eb8fc06563e76e5ec795ee9c086d679dc80",
+    "53c90030bf52a03d19ae0152cec045296ec129a3798117213683b7cfb22cc960"
+   ]
+  }
+ ],
+ "models": [
+  {
+   "tier": "quick",
+   "id": "moonshine-tiny",
+   "name": "Quick",
+   "model": "Moonshine tiny",
+   "license": "MIT",
+   "repo": "onnx-community/moonshine-tiny-ONNX",
+   "checked_sha": "a6da1241cd305dcd64eab1edbd615f2bb9aabb95",
+   "builds": {
+    "cpu": {
+     "device": "wasm",
+     "dtype": {
+      "encoder_model": "q8",
+      "decoder_model_merged": "q8"
+     },
+     "files": [
+      "config.json",
+      "generation_config.json",
+      "preprocessor_config.json",
+      "tokenizer.json",
+      "tokenizer_config.json",
+      "onnx/encoder_model_quantized.onnx",
+      "onnx/decoder_model_merged_quantized.onnx"
+     ],
+     "size": 32079632
+    }
+   },
+   "files": [
+    {
+     "path": "config.json",
+     "size": 921
+    },
+    {
+     "path": "generation_config.json",
+     "size": 147
+    },
+    {
+     "path": "onnx/decoder_model_merged_quantized.onnx",
+     "size": 20243286
+    },
+    {
+     "path": "onnx/encoder_model_quantized.onnx",
+     "size": 7937661
+    },
+    {
+     "path": "preprocessor_config.json",
+     "size": 128
+    },
+    {
+     "path": "tokenizer.json",
+     "size": 3761754
+    },
+    {
+     "path": "tokenizer_config.json",
+     "size": 135735
+    }
+   ]
+  },
+  {
+   "tier": "balanced",
+   "id": "whisper-base.en",
+   "name": "Balanced",
+   "model": "Whisper base (English)",
+   "license": "Apache-2.0",
+   "repo": "onnx-community/whisper-base.en",
+   "checked_sha": "51eefc0af78b103839eda9e7e4f4186acc6517fe",
+   "builds": {
+    "gpu": {
+     "device": "webgpu",
+     "dtype": {
+      "encoder_model": "fp32",
+      "decoder_model_merged": "q4"
+     },
+     "files": [
+      "config.json",
+      "generation_config.json",
+      "preprocessor_config.json",
+      "tokenizer.json",
+      "tokenizer_config.json",
+      "onnx/encoder_model.onnx",
+      "onnx/decoder_model_merged_q4.onnx"
+     ],
+     "size": 208760882
+    },
+    "cpu": {
+     "device": "wasm",
+     "dtype": {
+      "encoder_model": "q8",
+      "decoder_model_merged": "q8"
+     },
+     "files": [
+      "config.json",
+      "generation_config.json",
+      "preprocessor_config.json",
+      "tokenizer.json",
+      "tokenizer_config.json",
+      "onnx/encoder_model_quantized.onnx",
+      "onnx/decoder_model_merged_quantized.onnx"
+     ],
+     "size": 79586556
+    }
+   },
+   "files": [
+    {
+     "path": "config.json",
+     "size": 2197
+    },
+    {
+     "path": "generation_config.json",
+     "size": 1556
+    },
+    {
+     "path": "onnx/decoder_model_merged_q4.onnx",
+     "size": 123600371
+    },
+    {
+     "path": "onnx/decoder_model_merged_quantized.onnx",
+     "size": 53692803
+    },
+    {
+     "path": "onnx/encoder_model.onnx",
+     "size": 82468078
+    },
+    {
+     "path": "onnx/encoder_model_quantized.onnx",
+     "size": 23201320
+    },
+    {
+     "path": "preprocessor_config.json",
+     "size": 339
+    },
+    {
+     "path": "tokenizer.json",
+     "size": 2405679
+    },
+    {
+     "path": "tokenizer_config.json",
+     "size": 282662
+    }
+   ]
+  },
+  {
+   "tier": "best",
+   "id": "distil-small.en",
+   "name": "Best",
+   "model": "Distil-Whisper small (English)",
+   "license": "MIT",
+   "repo": "onnx-community/distil-small.en",
+   "checked_sha": "69be759f982d1d4c5b8a987d4140752742619bd0",
+   "builds": {
+    "gpu": {
+     "device": "webgpu",
+     "dtype": {
+      "encoder_model": "fp32",
+      "decoder_model_merged": "q4"
+     },
+     "files": [
+      "config.json",
+      "generation_config.json",
+      "preprocessor_config.json",
+      "tokenizer.json",
+      "tokenizer_config.json",
+      "onnx/encoder_model.onnx",
+      "onnx/decoder_model_merged_q4.onnx"
+     ],
+     "size": 540384014
+    }
+   },
+   "files": [
+    {
+     "path": "config.json",
+     "size": 2209
+    },
+    {
+     "path": "generation_config.json",
+     "size": 1913
+    },
+    {
+     "path": "onnx/decoder_model_merged_q4.onnx",
+     "size": 184865718
+    },
+    {
+     "path": "onnx/encoder_model.onnx",
+     "size": 352825870
+    },
+    {
+     "path": "preprocessor_config.json",
+     "size": 339
+    },
+    {
+     "path": "tokenizer.json",
+     "size": 2405466
+    },
+    {
+     "path": "tokenizer_config.json",
+     "size": 282499
+    }
+   ]
+  }
+ ]
+}
